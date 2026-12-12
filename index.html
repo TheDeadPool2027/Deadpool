@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deadpool 2027</title>
+<meta name="claude:search" content="A retro sports-TV style scoreboard website for a private celebrity death pool league. Shows a live-style league table, a scrolling news ticker, each player's squad of picks with health status tags, and the rules. Looks like an early-2000s satellite sports channel graphic: navy panels, red banners, yellow scores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto+Condensed:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--navy:#0b1e4d;--band:#14326f;--deep:#06132f;--blk:#050a1a;--red:#d6001c;--yel:#ffd100;--pale:#c9d6f2;--lbl:#9db4e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--blk);color:#fff;font:16px/1.5 "Roboto Condensed",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Arial,sans-serif;font-style:italic;margin:0;line-height:1.05;text-transform:uppercase}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.test{background:#ff00aa;text-align:center;font-weight:700;font-size:13px;padding:5px;letter-spacing:.5px}
+header{background:linear-gradient(180deg,#e0142d 0,#d6001c 55%,#a80016 100%);border-bottom:4px solid var(--yel)}
+.top{display:flex;align-items:stretch;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:14px;padding:14px 0}
+.logo h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.5px;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.badge{background:#fff;color:var(--red);font:700 italic 15px Oswald,Arial;padding:4px 10px;transform:skewX(-12deg)}
+.live{background:var(--yel);color:var(--blk);font:700 italic 18px Oswald,Arial;display:flex;align-items:center;gap:8px;padding:0 22px}
+.live i{width:11px;height:11px;border-radius:50%;background:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+nav{background:var(--blk)}
+nav .wrap{display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;color:var(--yel);text-decoration:none;font:700 14px Oswald,Arial;text-transform:uppercase;padding:10px 16px;border-right:1px solid #1d2a4d}
+nav a:hover,nav a:focus-visible{background:var(--band);color:#fff;outline:none}
+.ticker{background:var(--yel);color:var(--blk);display:flex;overflow:hidden;font-weight:700}
+.ticker b{background:var(--red);color:#fff;font:700 italic 15px Oswald,Arial;padding:8px 14px;flex:none;z-index:1}
+.ticker div{white-space:nowrap;padding:8px 0;animation:roll 45s linear infinite}
+.ticker span{padding:0 28px}
+@keyframes roll{from{transform:translateX(30%)}to{transform:translateX(-100%)}}
+</style>
+<header>
+  <div class="wrap top">
+    <div class="logo"><h1>Deadpool 2027</h1><span class="badge">LEAGUE</span></div>
+    <div class="live"><i></i>LIVE</div>
+  </div>
+</header>
+<nav><div class="wrap"><a href="#table">League table</a><a href="#news">Health watch</a><a href="#squads">Squads</a><a href="#rules">Rules</a></div></nav>
+<div class="ticker"><b>NEWS</b><div id="tick"></div></div>
+
+<style>
+.hero{background:var(--navy);padding:28px 0 34px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.tab{display:inline-flex}
+.tab h2{background:var(--red);font-size:20px;padding:7px 16px;letter-spacing:.5px}
+.tab::after{content:"";width:14px;background:var(--yel)}
+.board{width:100%;border-collapse:collapse;margin-top:12px}
+.board th{background:var(--deep);color:var(--lbl);font:700 italic 12px "Roboto Condensed",Arial;text-transform:uppercase;padding:9px 6px;border-bottom:2px solid var(--yel);text-align:center}
+.board th.l,.board td.l{text-align:left}
+.board td{padding:0 6px;height:56px;text-align:center;font-weight:700;font-size:17px;border-bottom:2px solid var(--blk)}
+.board tr:nth-child(odd) td{background:var(--band)}
+.board tr:nth-child(even) td{background:var(--navy)}
+.board td.pos{background:linear-gradient(180deg,#e8182f,#b30017)!important;font:700 italic 26px Oswald,Arial;width:56px}
+.board td.nm{font:700 italic 22px Oswald,Arial;text-transform:uppercase;padding-left:14px}
+.board td.pt{color:var(--yel);font:700 28px Oswald,Arial}
+.board td.ld{color:var(--pale);font:italic 400 14px "Roboto Condensed",Arial,sans-serif}
+.board tr.lead td.nm{color:var(--yel)}
+.foot{border-top:4px solid var(--red);margin-top:0}
+.note{color:var(--lbl);font-style:italic;font-size:13px;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:12px}
+.stat{background:var(--band);padding:14px;text-align:center}
+.stat b{display:block;font:700 36px Oswald,Arial;color:var(--yel)}
+.stat span{font-size:13px;color:var(--pale);text-transform:uppercase;font-weight:700}
+.news{margin-top:12px;display:grid;gap:2px}
+.item{background:var(--band);padding:12px 14px;border-left:5px solid var(--lbl)}
+.item.s{border-color:var(--red)}.item.w{border-color:var(--yel)}
+.item h3{font-size:17px}
+.item small{color:var(--yel);font-weight:700}
+.item p{margin:4px 0 0;color:var(--pale);font-size:15px}
+</style>
+<section class="hero" id="table">
+  <div class="wrap grid">
+    <div>
+      <div class="tab"><h2>League table</h2></div>
+      <table class="board">
+        <thead><tr><th>Pos</th><th class="l">Player</th><th>Pts</th><th>Deaths</th><th>Alive</th><th>Bench</th><th class="l">Latest death</th></tr></thead>
+        <tbody id="board"></tbody>
+      </table>
+      <div class="foot"></div>
+      <p class="note" id="upd">Loading the latest scores…</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div id="news">
+      <div class="tab"><h2>Health watch</h2></div>
+      <div class="news" id="feed"><div class="item"><p>Loading…</p></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.squads{background:var(--blk);padding:34px 0}
+.pick{display:flex;gap:2px;margin:14px 0 0;overflow-x:auto}
+.pick button{flex:none;background:var(--deep);color:var(--lbl);border:0;font:700 italic 17px Oswald,Arial;text-transform:uppercase;padding:12px 20px;min-height:44px;cursor:pointer}
+.pick button[aria-selected=true]{background:var(--red);color:#fff;box-shadow:inset 0 -4px 0 var(--yel)}
+.pick button:focus-visible{outline:2px solid var(--yel)}
+.squad{margin-top:2px;display:grid;gap:2px}
+.row{display:grid;grid-template-columns:90px 64px minmax(0,1fr) 92px;align-items:center;background:var(--band)}
+.bdg{width:48px;height:48px;margin-left:12px;display:grid;place-items:center;font:700 italic 20px Oswald,Arial,sans-serif;background:linear-gradient(180deg,#e8182f,#b30017);border:2px solid #fff;box-shadow:2px 2px 0 rgba(0,0,0,.4);letter-spacing:-.5px}
+.bdg.g{background:#36456e;border-color:#6b7fa8;color:var(--pale)}
+.bdg.y{background:var(--yel);color:var(--blk);border-color:var(--blk)}
+.row:nth-child(even){background:var(--navy)}
+.row .sl{background:var(--deep);align-self:stretch;display:grid;place-items:center;font:700 13px "Roboto Condensed",Arial,sans-serif;color:var(--lbl);text-transform:uppercase}
+.row.res .sl{color:var(--yel)}
+.row .who{padding:10px 14px}
+.row h3{font-size:19px}
+.row h3 em{color:var(--yel);font-style:normal;margin-left:6px}
+.row p{margin:2px 0 0;color:var(--pale);font-size:14px}
+.tag{justify-self:center;font:700 12px "Roboto Condensed",Arial,sans-serif;padding:4px 9px;letter-spacing:.5px}
+.tag.L{background:#0e7a3e}.tag.W{background:#c27c00}.tag.S{background:var(--red)}.tag.B{background:#36456e}
+@media(max-width:560px){.row{grid-template-columns:52px 52px minmax(0,1fr) 74px}.bdg{width:40px;height:40px;font-size:16px;margin-left:8px}.row h3{font-size:16px}}
+</style>
+<section class="squads" id="squads">
+  <div class="wrap">
+    <div class="tab"><h2>Squads</h2></div>
+    <div class="pick" role="tablist" id="tabs"></div>
+    <div class="squad" id="squad"></div>
+  </div>
+</section>
+
+<style>
+.rules{background:var(--navy);padding:34px 0;border-top:4px solid var(--yel)}
+.rl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px;margin-top:14px}
+.rl div{background:var(--band);padding:16px}
+.rl b{font:700 italic 34px Oswald,Arial;color:var(--yel);display:block;line-height:1}
+.rl p{margin:6px 0 0;color:var(--pale)}
+footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padding:20px 16px}
+</style>
+<section class="rules" id="rules">
+  <div class="wrap">
+    <div class="tab"><h2>Rules</h2></div>
+    <div class="rl">
+      <div><b>5 + 2</b><p>Each player drafts five active picks and two reserves at the draft. Every celebrity can only be picked once.</p></div>
+      <div><b>2027</b><p>The season runs from 1 January to 31 December 2027. Only deaths in that window count.</p></div>
+      <div><b>110 − age</b><p>When an active pick dies, their player scores 110 minus the age at death. Younger picks are riskier but worth more.</p></div>
+      <div><b>Off the bench</b><p>When an active pick dies, Reserve 1 comes in automatically from that date, then Reserve 2 after the next death.</p></div>
+      <div><b>Void</b><p>A reserve who has already died before coming in scores nothing, and the next reserve comes in instead. Picks who die before the season starts are void too.</p></div>
+      <div><b>Confirmed only</b><p>A death counts once it's confirmed by a major news outlet or an official statement. Rumours and hoaxes don't score.</p></div>
+      <div><b>No swaps</b><p>Squads are locked after the draft. No trades, transfers or replacements beyond the two reserves.</p></div>
+      <div><b>Tie-break</b><p>Players level on points share the position. Most deaths scored decides it if a winner is needed.</p></div>
+      <div><b>On the 1st</b><p>A health roundup goes out on the first of every month, and this scoreboard updates itself from the league sheet.</p></div>
+    </div>
+  </div>
+</section>
+<footer>Deadpool 2027 · A private game between friends · Health updates come from public news reports, checked monthly</footer>
+
+<script>
+{
+const BASE="https://docs.google.com/spreadsheets/d/e/2PACX-1vSM2I4JnXSw0WJjl47VktrnjdNOLT1UrWRW_AKaEenHRHnoe7OFT-46tz9FuiKwWk-M7LQH6F2NEAS6/pub?single=true&output=csv&gid=";
+const SRC=window.DP_SRC||{board:BASE+"0",picks:BASE+"1",log:BASE+"2"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+function csv(t){const out=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==","){row.push(f);f=""}
+    else if(c=="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!="\r")f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out}
+const get=u=>fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(csv);
+const pd=s=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s||"");return m?new Date(+m[3],m[2]-1,+m[1]):null};
+const age=d=>{if(!d)return"";const n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return a};
+const LV={Low:"L",Watch:"W",Serious:"S",Deceased:"D"};
+
+let cur=0,squads=[];
+function render(B,P,L){
+  // league table: rows after the POS header until first blank player
+  const h=B.findIndex(r=>(r[0]||"").trim().toUpperCase()=="POS");
+  const rows=[];for(let i=h+1;i<B.length&&B[i][1];i++)rows.push(B[i]);
+  const top=Math.max(...rows.map(r=>+r[2]||0));
+  $("board").innerHTML=rows.map(r=>`<tr class="${+r[2]>0&&+r[2]==top?'lead':''}"><td class="pos">${esc(r[0])}</td><td class="nm l">${esc(r[1])}</td><td class="pt">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td class="ld l">${esc(r[6])}</td></tr>`).join("");
+  // health log, newest first
+  const log=L.slice(1).filter(r=>r[1]).map(r=>({d:pd(r[0]),ds:r[0],who:r[1],by:r[2],u:r[3],lv:r[4]||"Low",src:r[5]})).sort((a,b)=>(b.d||0)-(a.d||0));
+  const latest={};log.forEach(e=>{if(!latest[e.who])latest[e.who]=e});
+  // squads
+  const by={};P.slice(1).forEach(r=>{if(!r[0])return;(by[r[0]]=by[r[0]]||[]).push(r)});
+  squads=Object.keys(by).map(n=>({n,rows:by[n]}));
+  const named=P.slice(1).filter(r=>r[2]);
+  const alive=named.filter(r=>r[10]=="Alive");
+  const ages=alive.map(r=>age(pd(r[3]))).filter(a=>a!=="");
+  const watch=Object.values(latest).filter(e=>e.lv=="Watch"||e.lv=="Serious").length;
+  $("stats").innerHTML=[[alive.length,"Active picks alive"],[watch,"On watch"],[ages.length?(ages.reduce((a,b)=>a+b,0)/ages.length).toFixed(1):"–","Average age"]].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+  $("feed").innerHTML=log.length?log.slice(0,8).map(e=>`<div class="item ${e.lv=='Serious'||e.lv=='Deceased'?'s':e.lv=='Watch'?'w':''}"><small>${esc(e.lv.toUpperCase())} · ${esc(e.by)} · ${esc(e.ds)}</small><h3>${esc(e.who)}</h3><p>${esc(e.u)}</p></div>`).join(""):`<div class="item"><p>No health news logged yet.</p></div>`;
+  const deaths=named.filter(r=>r[8]=="TRUE").map(r=>`${r[2]} (${r[0]}) scored ${r[9]} points`);
+  const lead=rows.filter(r=>+r[2]==top&&top>0).map(r=>r[1]);
+  const tk=[lead.length?`${lead.join(" and ")} top${lead.length>1?"":"s"} the table on ${top} points`:"All square on zero points",...deaths,...log.slice(0,5).map(e=>`${e.who} (${e.by}): ${e.u}`),"Monthly health roundup on the 1st"];
+  $("tick").innerHTML=tk.map(t=>`<span>▶ ${esc(t)}</span>`).join("");
+  $("upd").textContent="Season 1 Jan – 31 Dec 2027 · Points = 110 minus age at death · Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  tabs(latest);
+}
+function tabs(latest){
+  const t=$("tabs");
+  t.innerHTML=squads.map((s,i)=>`<button role="tab" id="t${i}">${esc(s.n)}</button>`).join("");
+  [...t.children].forEach((b,i)=>b.onclick=()=>show(i,latest));
+  t.onkeydown=e=>{const c=[...t.children],i=c.indexOf(document.activeElement);if(i<0)return;const d=e.key=="ArrowRight"?1:e.key=="ArrowLeft"?-1:0;if(!d)return;const j=(i+d+c.length)%c.length;c[j].focus();show(j,latest)};
+  show(Math.min(cur,squads.length-1),latest);
+}
+function show(i,latest){
+  cur=i;[...$("tabs").children].forEach((b,j)=>b.setAttribute("aria-selected",i==j));
+  const s=squads[i];if(!s){$("squad").innerHTML="";return}
+  $("squad").innerHTML=s.rows.map(r=>{
+    const res=/^Reserve/.test(r[1]),st=r[10]||"",a=st=="Dead, scores"?r[5]:age(pd(r[3])),h=latest[r[2]];
+    let tag="B",lab=st?st.toUpperCase():"TBC";
+    if(st=="Dead, scores"){tag="S";lab="+"+r[9]+" PTS"}
+    else if(/Void/.test(st)){tag="B";lab="VOID"}
+    else if(st=="Alive"){tag=h?LV[h.lv]||"L":"L";lab=h?h.lv.toUpperCase():"ALIVE"}
+    else if(/^Bench/.test(st)){lab="BENCH"}
+    const note=st=="Dead, scores"?`Died ${r[4]}, aged ${r[5]}`:h?h.u:!r[2]?"Pick to come":res&&!r[6]?"On the bench":"No health news";
+    const nm=(r[2]||"").replace(/^(Sir|Dame|Lord|Lady|King|Queen|Prince|Princess|Prof\.?|Dr\.?|Captain|Count|Duke)\s+/i,"").split(/\s+/).filter(Boolean);
+    const ini=nm.length?(nm[0][0]+(nm.length>1?nm[nm.length-1][0]:"")).toUpperCase():"?";
+    const bc=st=="Dead, scores"?"y":st=="Alive"?"":"g";
+    return `<div class="row${res?' res':''}"><div class="sl">${esc(r[1].replace("Reserve","Res"))}</div><div class="bdg ${bc}">${esc(ini)}</div><div class="who"><h3>${esc(r[2]||"—")}${a!==""?`<em>${a}</em>`:""}</h3><p>${esc(note)}</p></div><span class="tag ${tag}">${esc(lab)}</span></div>`}).join("");
+}
+function load(){
+  Promise.all([get(SRC.board),get(SRC.picks),get(SRC.log)]).then(([b,p,l])=>render(b,p,l)).catch(()=>{$("upd").textContent="Couldn't reach the scoreboard data just now. Try refreshing in a minute."});
+}
+load();setInterval(load,300000);
+}
+</script>
+</body>
+</html>
