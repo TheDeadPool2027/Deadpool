@@ -101,6 +101,21 @@ textarea{width:100%;min-height:160px;font:14px ui-monospace,Menlo,monospace;back
 #saveMsg{min-height:22px;margin-top:8px;font-weight:700}
 #saveMsg.err{color:#ff8a8a}#saveMsg.ok{color:#8fe3a1}
 footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padding:20px 16px;margin-top:24px}
+.conn{background:var(--deep);border:2px solid var(--band);margin:16px 0 0;padding:0}
+.conn summary{cursor:pointer;padding:12px 16px;font:700 16px Oswald,Arial,sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:10px;list-style:none}
+.conn summary::-webkit-details-marker{display:none}
+.conn .body{padding:0 16px 16px}
+.pill{font:700 12px "Roboto Condensed",Arial,sans-serif;padding:3px 8px;letter-spacing:.04em}
+.pill.on{background:#1d6b35}.pill.off{background:#5c6f9e}.pill.bad{background:#8a0012}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:8px}
+@media(max-width:560px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.board td.sel{outline:3px solid #fff;outline-offset:-3px}
+.board td.filled{cursor:pointer}
+.sync{font-size:11px;font-weight:700;letter-spacing:.04em;margin-top:2px;display:block}
+.sync.ok{color:#8fe3a1}.sync.pending{color:var(--yel)}.sync.err{color:#ff8a8a}.sync.local{color:#8a9cc6}
+.selbar{background:#fff;color:var(--blk);padding:10px 14px;margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.selbar b{font:700 italic 18px Oswald,Arial,sans-serif;text-transform:uppercase}
+.selbar .btn{border-color:var(--blk)}
 [hidden]{display:none!important}
 </style>
 
@@ -113,6 +128,22 @@ footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padd
 
 <main class="wrap">
   <p class="msg" id="loadMsg">Loading players and the scouting report…</p>
+
+  <details class="conn" id="conn">
+    <summary>Spreadsheet connection <span class="pill off" id="connPill">NOT CONNECTED</span></summary>
+    <div class="body">
+      <p class="small">Paste the web app address from the sheet's Apps Script (Deploy → Web app) and your PIN, then test. Saved on this device only.</p>
+      <div class="cgrid">
+        <label>Web app address<input id="cUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+        <label>PIN<input id="cPin" type="password" autocomplete="off"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn yel" id="cTest">Save &amp; test connection</button>
+        <label class="chk"><input type="checkbox" id="autoSave" checked> Save each pick to the sheet when I confirm it</label>
+      </div>
+      <div id="connMsg" class="small" role="status" aria-live="polite"></div>
+    </div>
+  </details>
 
   <div class="panel" id="setup" hidden>
     <h3>1. Draft order</h3>
@@ -154,24 +185,23 @@ footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padd
       </div>
     </div>
 
-    <div class="done" id="doneBanner" hidden>Draft complete. Save it to the sheet below.</div>
+    <div class="done" id="doneBanner" hidden>Draft complete.</div>
 
+    <p class="small" style="margin:14px 0 0">Tap any name on the board to clear it. A cleared slot goes back on the clock.</p>
+    <div class="selbar" id="selbar" hidden><span>Selected: <b id="selName"></b> <span id="selWhere"></span></span><button type="button" class="btn" id="selClear">Clear this pick</button><button type="button" class="btn alt" id="selCancel">Cancel</button></div>
     <div class="boardwrap"><table class="board" id="board"></table></div>
 
     <div class="panel" id="savePanel">
-      <h3>2. Save to the league sheet</h3>
-      <div id="direct">
-        <p class="small">This writes every name on the board into the Picks tab, replacing what's there now. Dates of birth get filled in afterwards.</p>
-        <div class="row">
-          <label style="max-width:180px">PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>
-          <label class="chk"><input type="checkbox" id="okReplace"> Replace the current picks in the sheet</label>
-        </div>
-        <button type="button" class="btn" id="save">Save to sheet</button>
-        <div id="saveMsg" role="status" aria-live="polite"></div>
+      <h3>2. Spreadsheet</h3>
+      <p class="small" id="syncSummary"></p>
+      <div class="row">
+        <button type="button" class="btn yel" id="pushAll">Confirm whole board to spreadsheet</button>
+        <button type="button" class="btn" id="clearSheet">Clear the Picks tab</button>
       </div>
-      <p class="small" id="noDirect" hidden>Direct saving isn't switched on yet. Use the copy option below.</p>
+      <p class="small">"Confirm whole board" makes the sheet match this board exactly, including blanks. "Clear the Picks tab" empties all 35 names in the sheet (do this once before the real draft); the board here isn't touched.</p>
+      <div id="saveMsg" role="status" aria-live="polite"></div>
       <details style="margin-top:12px">
-        <summary class="small" style="cursor:pointer">Copy the picks instead (paste into cell C2 of the Picks tab, or send to Claude)</summary>
+        <summary class="small" style="cursor:pointer">No connection? Copy the picks instead (paste into cell C2 of the Picks tab, or send to Claude)</summary>
         <textarea id="copyBox" readonly></textarea>
         <button type="button" class="btn alt" id="copyBtn">Copy</button>
       </details>
@@ -184,10 +214,10 @@ footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padd
 
 <script>
 {
-const CFG={SAVE_URL:""}; // paste the Apps Script web app address here to switch on direct saving
+const CFG={SAVE_URL:""}; // optional default web app address; the page also accepts one in "Spreadsheet connection"
 const BASE="https://docs.google.com/spreadsheets/d/e/2PACX-1vSM2I4JnXSw0WJjl47VktrnjdNOLT1UrWRW_AKaEenHRHnoe7OFT-46tz9FuiKwWk-M7LQH6F2NEAS6/pub?single=true&output=csv&gid=";
 const SRC=window.DP_SRC||{ideas:BASE+"4",picks:BASE+"1"};
-const ROUNDS=7,MAX_INTL=2,KEYST="dp2027_draft";
+const ROUNDS=7,MAX_INTL=2,KEYST="dp2027_draft",KEYC="dp2027_conn";
 const SLOTS=["Pick 1","Pick 2","Pick 3","Pick 4","Pick 5","Reserve 1","Reserve 2"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
@@ -199,18 +229,51 @@ function csv(t){const out=[];let row=[],f="",q=false;
     else if(c=="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!="\r")f+=c}
   if(f||row.length){row.push(f);out.push(row)}return out}
 const get=u=>fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(csv);
-const store={get(){try{return JSON.parse(localStorage.getItem(KEYST)||"null")}catch(e){return null}},set(v){try{localStorage.setItem(KEYST,JSON.stringify(v))}catch(e){}},clear(){try{localStorage.removeItem(KEYST)}catch(e){}}};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const clean=s=>String(s||"").replace(/[\u0000-\u001f]/g," ").replace(/^[=+\-@\s]+/,"").trim().slice(0,60);
 
-let PLAYERS=[],POOL=[],byKey={},S=null;
+let PLAYERS=[],POOL=[],byKey={},S=null,C=ls.get(KEYC)||{url:CFG.SAVE_URL,pin:"",ok:false,auto:true},SEL=null;
+const connected=()=>!!(C.url&&C.pin&&C.ok);
 
-function seq(){ // overall pick order: [{round,player}]
-  const out=[];for(let r=0;r<ROUNDS;r++){const o=S.snake&&r%2?[...S.order].reverse():S.order;o.forEach(p=>out.push({r,p}))}return out}
+function seq(){const out=[];for(let r=0;r<ROUNDS;r++){const o=S.snake&&r%2?[...S.order].reverse():S.order;o.forEach(p=>out.push({r,p}))}return out}
 const squad=p=>S.picks.filter(x=>x.player===p);
 const intlCount=p=>squad(p).filter(x=>x.origin==="International").length;
 const taken=n=>S.picks.some(x=>key(x.name)===key(n));
-function save(){store.set(S)}
+const at=(p,s)=>S.picks.find(x=>x.player===p&&x.slot===s);
+function current(){return seq().find(q=>!at(q.p,SLOTS[q.r]))||null}
+function save(){ls.set(KEYST,S)}
 
+/* ---- spreadsheet calls ---- */
+async function call(body){
+  if(!C.url||!C.pin)throw new Error("Not connected to the spreadsheet yet.");
+  const r=await fetch(C.url,{method:"POST",body:JSON.stringify(Object.assign({pin:C.pin},body))});
+  let j;try{j=await r.json()}catch(e){throw new Error("The spreadsheet didn't reply properly. Check the web app address.")}
+  if(!j.ok)throw new Error(j.error||"The spreadsheet refused the change.");
+  return j;
+}
+async function syncPicks(list){ // list of {player,slot,name}; name "" clears the cell
+  const ents=list.map(l=>at(l.player,l.slot)).filter(Boolean);
+  ents.forEach(e=>e.sync="pending");render();
+  try{const j=await call({picks:list});ents.forEach(e=>e.sync="ok");save();render();return j}
+  catch(e){ents.forEach(x=>x.sync="err");save();render();throw e}
+}
+function setConnUI(){
+  $("cUrl").value=C.url||"";$("cPin").value=C.pin||"";$("autoSave").checked=C.auto!==false;
+  const p=$("connPill");
+  if(connected()){p.textContent="CONNECTED";p.className="pill on"}else if(C.url&&C.pin){p.textContent="NOT TESTED";p.className="pill bad"}else{p.textContent="NOT CONNECTED";p.className="pill off"}
+}
+$("cTest").onclick=async()=>{
+  C.url=$("cUrl").value.trim();C.pin=$("cPin").value.trim();C.ok=false;ls.set(KEYC,C);setConnUI();
+  const m=$("connMsg");
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(C.url)){m.textContent="That doesn't look like an Apps Script web app address (it starts https://script.google.com/macros/s/…).";return}
+  if(!C.pin){m.textContent="Enter the PIN.";return}
+  m.textContent="Testing…";
+  try{await call({picks:[]});C.ok=true;ls.set(KEYC,C);setConnUI();m.textContent="Connected. Picks will save to the Picks tab.";$("conn").open=false;render()}
+  catch(e){m.textContent=e.message;setConnUI()}
+};
+$("autoSave").onchange=()=>{C.auto=$("autoSave").checked;ls.set(KEYC,C);render()};
+
+/* ---- setup ---- */
 function renderOrder(){
   $("order").innerHTML=S.order.map((p,i)=>`<li><b>${i+1}</b><span>${esc(p)}</span><button type="button" data-up="${i}" aria-label="Move ${esc(p)} up" ${i?"":"disabled"}>▲</button><button type="button" data-dn="${i}" aria-label="Move ${esc(p)} down" ${i<S.order.length-1?"":"disabled"}>▼</button></li>`).join("");
   $("snake").checked=!!S.snake;
@@ -220,17 +283,18 @@ $("order").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   [S.order[i],S.order[j]]=[S.order[j],S.order[i]];save();renderOrder()});
 $("shuffle").onclick=()=>{for(let i=S.order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.order[i],S.order[j]]=[S.order[j],S.order[i]]}save();renderOrder()};
 $("snake").onchange=()=>{S.snake=$("snake").checked;save()};
-$("start").onclick=()=>{S.started=true;save();show()};
+$("start").onclick=()=>{S.started=true;save();render()};
 
-function current(){const q=seq();return S.picks.length<q.length?q[S.picks.length]:null}
-
+/* ---- picking ---- */
 function fillSelect(){
   const q=key($("search").value),c=current();
   const full=c&&intlCount(c.p)>=MAX_INTL;
   const avail=POOL.filter(d=>!taken(d.n)&&(!q||key(d.n).includes(q)||key(d.kf).includes(q)));
   const grp=(o,lab)=>{const L=avail.filter(d=>d.o===o).sort((a,b)=>a.n.localeCompare(b.n));
     return L.length?`<optgroup label="${lab} (${L.length})">${L.map(d=>`<option value="${esc(d.n)}"${o==="International"&&full?" disabled":""}>${esc(d.n)} · ${d.age} · ${esc(d.risk)}${d.ill?" · "+esc(d.ill):""}</option>`).join("")}</optgroup>`:""};
+  const prev=$("pickSel").value;
   $("pickSel").innerHTML=`<option value="">${avail.length?"Choose…":"No names match"}</option>`+grp("British","British")+grp("International",full?"International — limit reached":"International");
+  if(prev&&[...$("pickSel").options].some(o=>o.value===prev&&!o.disabled))$("pickSel").value=prev;
   preview();
 }
 function chosen(){
@@ -244,38 +308,56 @@ function preview(){
   if(c.d){const d=c.d;el.innerHTML=`<h4>${esc(d.n)}</h4><p>${o}<span class="tag ${esc(d.risk)}">${esc(d.risk.toUpperCase())}</span>${d.ill?`<span class="tag ill">${esc(d.ill.toUpperCase())}</span>`:""}</p><p>${esc(d.kf)} · aged ${d.age} · ${esc(d.ch)} chance in 2027 · ${esc(d.pt)} pts if they die</p>${d.hx?`<p>${esc(d.hx)}</p>`:""}`}
   else el.innerHTML=`<h4>${esc(c.name)}</h4><p>${o}<span class="tag ill">CUSTOM</span></p><p>Not on the scouting report. Date of birth gets added after the draft.</p>`;
 }
-["search"].forEach(id=>$(id).addEventListener("input",fillSelect));
+$("search").addEventListener("input",fillSelect);
 $("pickSel").addEventListener("change",()=>{$("custName").value="";preview();msg("")});
 $("custName").addEventListener("input",()=>{if($("custName").value)$("pickSel").value="";preview();msg("")});
 $("custOrigin").addEventListener("change",preview);
 const msg=(t,c="")=>{$("pickMsg").textContent=t;$("pickMsg").className=c};
+const smsg=(t,c="")=>{$("saveMsg").textContent=t;$("saveMsg").className=c};
 
-$("confirm").onclick=()=>{
+$("confirm").onclick=async()=>{
   const cur=current();if(!cur)return;
   const c=chosen();if(!c)return msg("Choose a name from the list or type a custom one.","err");
   if(taken(c.name)){const w=S.picks.find(x=>key(x.name)===key(c.name));return msg(`${c.name} has already gone to ${w.player}.`,"err")}
   if(c.origin==="International"&&intlCount(cur.p)>=MAX_INTL)return msg(`${cur.p} already has ${MAX_INTL} international names. This one has to be British.`,"err");
-  S.picks.push({player:cur.p,slot:SLOTS[cur.r],name:c.name,origin:c.origin,custom:c.custom});
-  save();$("custName").value="";$("search").value="";msg(`${c.name} to ${cur.p}.`,"ok");show();
-  $("search").focus();
+  const e={player:cur.p,slot:SLOTS[cur.r],name:c.name,origin:c.origin,custom:c.custom,sync:"local"};
+  S.picks.push(e);save();$("custName").value="";$("search").value="";SEL=null;render();$("search").focus();
+  if(connected()&&C.auto!==false){
+    msg(`${c.name} to ${cur.p}. Saving to the sheet…`,"ok");
+    try{await syncPicks([{player:e.player,slot:e.slot,name:e.name}]);msg(`${c.name} to ${cur.p}. Saved to the sheet.`,"ok")}
+    catch(err){msg(`${c.name} to ${cur.p}, but the sheet save failed: ${err.message} Use "Confirm whole board" to retry.`,"err")}
+  }else msg(`${c.name} to ${cur.p}.${connected()?"":" (Not saved to the sheet: no connection.)"}`,"ok");
 };
-$("undo").onclick=()=>{const x=S.picks.pop();if(!x)return;save();msg(`Undone: ${x.name} (${x.player}).`);show()};
+async function clearPick(x){
+  S.picks=S.picks.filter(y=>y!==x);save();SEL=null;render();
+  if(connected()&&x.sync&&x.sync!=="local"||connected()&&C.auto!==false){
+    try{await call({picks:[{player:x.player,slot:x.slot,name:""}]});msg(`Cleared ${x.name} (${x.player}, ${x.slot}) here and in the sheet.`)}
+    catch(e){msg(`Cleared ${x.name} here, but the sheet didn't update: ${e.message}`,"err")}
+  }else msg(`Cleared ${x.name} (${x.player}, ${x.slot}).`);
+}
+$("undo").onclick=()=>{const x=S.picks[S.picks.length-1];if(x)clearPick(x)};
+$("board").addEventListener("click",e=>{const td=e.target.closest("td[data-p]");if(!td)return;
+  const x=at(td.dataset.p,td.dataset.s);if(!x)return;SEL=x;render();
+  $("selName").textContent=x.name;$("selWhere").textContent=`· ${x.player}, ${x.slot}`;$("selbar").hidden=false;$("selClear").focus()});
+$("selCancel").onclick=()=>{SEL=null;render()};
+$("selClear").onclick=()=>{if(SEL)clearPick(SEL)};
 
 function renderBoard(){
   const cur=current(),last=S.picks[S.picks.length-1];
-  let h=`<thead><tr><th class="sl">Slot</th>${S.order.map(p=>{const n=intlCount(p);return`<th>${esc(p)}<small>${squad(p).length}/7 · ${n} intl</small></th>`}).join("")}</tr></thead><tbody>`;
+  const lab={ok:"✓ IN SHEET",pending:"SAVING…",err:"✗ NOT SAVED",local:connected()?"NOT IN SHEET":""};
+  let h=`<thead><tr><th class="sl">Slot</th>${S.order.map(p=>`<th>${esc(p)}<small>${squad(p).length}/7 · ${intlCount(p)} intl</small></th>`).join("")}</tr></thead><tbody>`;
   SLOTS.forEach((s,r)=>{h+=`<tr><td class="sl">${esc(s)}</td>`+S.order.map(p=>{
-    const x=S.picks.find(y=>y.player===p&&y.slot===s);
-    const isNow=cur&&cur.p===p&&cur.r===r,isLast=x&&last===x;
-    const cls=[r>=5?"res":"",x?"":"empty",isNow?"now":"",isLast?"last":""].filter(Boolean).join(" ");
-    return`<td class="${cls}">${x?`<b><span class="dot ${x.origin==="International"?"intl":"brit"}"></span>${esc(x.name)}</b>${x.custom?"<small>custom</small>":""}`:isNow?"<small>On the clock</small>":"·"}</td>`}).join("")+`</tr>`});
+    const x=at(p,s),isNow=cur&&cur.p===p&&cur.r===r;
+    const cls=[r>=5?"res":"",x?"filled":"empty",isNow?"now":"",x&&last===x?"last":"",x&&SEL===x?"sel":""].filter(Boolean).join(" ");
+    const st=x?lab[x.sync||"local"]:"";
+    return`<td class="${cls}" data-p="${esc(p)}" data-s="${esc(s)}"${x?` tabindex="0" role="button" aria-label="${esc(x.name)}, ${esc(p)} ${esc(s)}. Tap to clear"`:""}>${x?`<b><span class="dot ${x.origin==="International"?"intl":"brit"}"></span>${esc(x.name)}</b>${x.custom?"<small>custom</small>":""}${st?`<span class="sync ${esc(x.sync||"local")}">${st}</span>`:""}`:isNow?"<small>On the clock</small>":"·"}</td>`}).join("")+`</tr>`});
   $("board").innerHTML=h+"</tbody>";
 }
-function copyText(){ // one line per Picks row, in sheet order (player blocks as in the sheet)
-  return PLAYERS.flatMap(p=>SLOTS.map(s=>{const x=S.picks.find(y=>y.player===p&&y.slot===s);return x?x.name:""})).join("\n")}
+$("board").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("td[data-p]")){e.preventDefault();e.target.click()}});
+function copyText(){return PLAYERS.flatMap(p=>SLOTS.map(s=>{const x=at(p,s);return x?x.name:""})).join("\n")}
 
-function show(){
-  $("loadMsg").hidden=true;
+function render(){
+  $("loadMsg").hidden=true;setConnUI();
   $("setup").hidden=S.started;$("live").hidden=!S.started;
   if(!S.started){renderOrder();return}
   const q=seq(),cur=current();
@@ -283,43 +365,47 @@ function show(){
   if(cur){
     $("cRound").textContent=cur.r+1;$("cOverall").textContent=`Pick ${S.picks.length+1} of ${q.length}`;
     $("cSlot").textContent=`ON THE CLOCK · ${SLOTS[cur.r].toUpperCase()}`;$("cWho").textContent=cur.p;
-    const n=intlCount(cur.p),left=MAX_INTL-n;
+    const left=MAX_INTL-intlCount(cur.p);
     $("cNeed").innerHTML=`${esc(cur.p)} has ${squad(cur.p).length} of 7<br>${left>0?`${left} international slot${left>1?"s":""} left`:"British names only now"}`;
   }
+  if(!SEL||!S.picks.includes(SEL)){SEL=null;$("selbar").hidden=true}
   $("undo").disabled=!S.picks.length;
   renderBoard();fillSelect();
   $("copyBox").value=copyText();
-  $("direct").hidden=!CFG.SAVE_URL;$("noDirect").hidden=!!CFG.SAVE_URL;
+  const n={ok:0,err:0,other:0};S.picks.forEach(x=>x.sync==="ok"?n.ok++:x.sync==="err"?n.err++:n.other++);
+  $("syncSummary").textContent=connected()?`${S.picks.length} picks on the board · ${n.ok} saved to the sheet${n.err?` · ${n.err} failed`:""}${n.other?` · ${n.other} not saved yet`:""}.`:"Not connected to the spreadsheet. Open \"Spreadsheet connection\" at the top to connect, or use the copy option below.";
+  $("pushAll").disabled=!connected();$("clearSheet").disabled=!connected();
 }
 
-$("copyBtn").onclick=()=>{const t=$("copyBox");t.select();try{navigator.clipboard.writeText(t.value);$("copyBtn").textContent="Copied"}catch(e){document.execCommand&&document.execCommand("copy")}};
-let resetArm=false;
-$("reset").onclick=()=>{if(!resetArm){resetArm=true;$("reset").textContent="Tap again to wipe the draft";$("resetMsg").textContent=" This clears the board on this device only. The sheet isn't touched.";setTimeout(()=>{resetArm=false;$("reset").textContent="Start over";$("resetMsg").textContent=""},5000);return}
-  store.clear();S={order:[...PLAYERS],snake:false,started:false,picks:[]};resetArm=false;$("reset").textContent="Start over";$("resetMsg").textContent="";show()};
-
-$("save").onclick=async()=>{
-  const m=(t,c="")=>{$("saveMsg").textContent=t;$("saveMsg").className=c};
-  if(!$("pin").value.trim())return m("Enter the PIN.","err");
-  if(!$("okReplace").checked)return m("Tick the box to confirm you want to replace the current picks.","err");
-  if(!S.picks.length)return m("Nothing to save yet.","err");
-  $("save").disabled=true;m("Saving…");
-  try{
-    const r=await fetch(CFG.SAVE_URL,{method:"POST",body:JSON.stringify({pin:$("pin").value.trim(),picks:S.picks.map(x=>({player:x.player,slot:x.slot,name:x.name}))})});
-    const j=await r.json();if(!j.ok)throw new Error(j.error||"Save failed");
-    m(`Saved ${j.saved} names to the Picks tab.${j.missing&&j.missing.length?" Couldn't place: "+j.missing.join(", "):""}`,"ok");
-  }catch(e){m((e&&e.message)||"Couldn't save. Use the copy option instead.","err")}
-  finally{$("save").disabled=false}
+$("pushAll").onclick=async()=>{
+  const all=PLAYERS.flatMap(p=>SLOTS.map(s=>({player:p,slot:s,name:(at(p,s)||{}).name||""})));
+  $("pushAll").disabled=true;smsg("Saving the whole board…");
+  try{const j=await syncPicks(all);smsg(`Done. The Picks tab now matches the board (${S.picks.length} names).${j.missing&&j.missing.length?" Couldn't place: "+j.missing.join(", "):""}`,"ok")}
+  catch(e){smsg(e.message,"err")}finally{$("pushAll").disabled=!connected()}
 };
+let clrArm=false;
+$("clearSheet").onclick=async()=>{
+  if(!clrArm){clrArm=true;$("clearSheet").textContent="Tap again to empty the Picks tab";setTimeout(()=>{clrArm=false;$("clearSheet").textContent="Clear the Picks tab"},5000);return}
+  clrArm=false;$("clearSheet").textContent="Clear the Picks tab";$("clearSheet").disabled=true;smsg("Clearing the Picks tab…");
+  try{await call({clearAll:true});S.picks.forEach(x=>x.sync="local");save();render();smsg("The Picks tab is empty. Names on this board are marked \"not in sheet\" until you confirm them.","ok")}
+  catch(e){smsg(e.message,"err")}finally{$("clearSheet").disabled=!connected()}
+};
+$("copyBtn").onclick=()=>{const t=$("copyBox");t.select();try{navigator.clipboard.writeText(t.value);$("copyBtn").textContent="Copied"}catch(e){}};
+let resetArm=false;
+$("reset").onclick=()=>{if(!resetArm){resetArm=true;$("reset").textContent="Tap again to wipe the board";$("resetMsg").textContent=" Clears this device only. The sheet isn't touched.";setTimeout(()=>{resetArm=false;$("reset").textContent="Start over";$("resetMsg").textContent=""},5000);return}
+  ls.del(KEYST);S={order:[...PLAYERS],snake:false,started:false,picks:[]};resetArm=false;SEL=null;$("reset").textContent="Start over";$("resetMsg").textContent="";msg("");smsg("");render()};
 
 Promise.all([get(SRC.picks),get(SRC.ideas)]).then(([P,I])=>{
   const seen=new Set();P.slice(1).forEach(r=>{const n=String(r[0]||"").trim();if(n&&!seen.has(n)){seen.add(n);PLAYERS.push(n)}});
   const h=I.findIndex(r=>key(r[0])=="name");
   POOL=I.slice(h+1).filter(r=>r[0]).map(r=>({n:r[0].trim(),kf:r[1]||"",age:r[4]||"",ch:r[6]||"",risk:r[7]||"Low",pt:r[8]||"",hx:r[10]||"",ill:r[12]||"",o:key(r[13])=="international"?"International":"British"}));
   POOL.forEach(d=>byKey[key(d.n)]=d);
-  const saved=store.get();
-  S=saved&&Array.isArray(saved.order)&&saved.order.length===PLAYERS.length&&saved.order.every(p=>PLAYERS.includes(p))?saved:{order:[...PLAYERS],snake:false,started:false,picks:[]};
   if(!PLAYERS.length){$("loadMsg").textContent="Couldn't find the players in the sheet.";return}
-  show();
+  const saved=ls.get(KEYST);
+  S=saved&&Array.isArray(saved.order)&&saved.order.length===PLAYERS.length&&saved.order.every(p=>PLAYERS.includes(p))?saved:{order:[...PLAYERS],snake:false,started:false,picks:[]};
+  S.picks.forEach(x=>{if(x.sync==="pending")x.sync="err"});
+  if(!C.url&&!C.pin)$("conn").open=false;
+  render();
 }).catch(()=>{$("loadMsg").textContent="Couldn't reach the league sheet just now. Check the connection and refresh."});
 }
 </script>
