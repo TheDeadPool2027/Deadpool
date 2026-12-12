@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick ideas · Deadpool 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto+Condensed:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--navy:#0b1e4d;--band:#14326f;--deep:#06132f;--blk:#050a1a;--red:#d6001c;--yel:#ffd100;--pale:#c9d6f2;--lbl:#9db4e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--blk);color:#fff;font:16px/1.5 "Roboto Condensed",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Arial,sans-serif;font-style:italic;margin:0;line-height:1.05;text-transform:uppercase}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(180deg,#e0142d 0,#d6001c 55%,#a80016 100%);border-bottom:4px solid var(--yel)}
+.top{display:flex;align-items:stretch;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:14px;padding:14px 0;color:#fff;text-decoration:none}
+.logo h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.5px;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.badge{background:#fff;color:var(--red);font:700 italic 15px Oswald,Arial,sans-serif;padding:4px 10px;transform:skewX(-12deg)}
+.live{background:var(--yel);color:var(--blk);font:700 italic 18px Oswald,Arial,sans-serif;display:flex;align-items:center;gap:8px;padding:0 22px}
+nav{background:var(--blk)}
+nav .wrap{display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;color:var(--yel);text-decoration:none;font:700 14px Oswald,Arial,sans-serif;text-transform:uppercase;padding:10px 16px;border-right:1px solid #1d2a4d}
+nav a:hover,nav a:focus-visible,nav a.on{background:var(--band);color:#fff;outline:none}
+@media(max-width:560px){.badge{display:none}.live{padding:0 14px}}
+</style>
+<header>
+  <div class="wrap top">
+    <a class="logo" href="index.html"><h1>Deadpool 2027</h1><span class="badge">PICK IDEAS</span></a>
+    <div class="live">SCOUTING</div>
+  </div>
+</header>
+<nav><div class="wrap"><a href="index.html">League table</a><a href="index.html#squads">Squads</a><a href="ideas.html" class="on">Pick ideas</a><a href="index.html#rules">Rules</a></div></nav>
+
+<style>
+.intro{background:var(--navy);padding:26px 0;border-bottom:2px solid var(--blk)}
+.ig{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.ig{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(26px,4vw,38px)}
+.intro p{color:var(--pale);margin:10px 0 0;max-width:62ch}
+.key{display:grid;gap:2px}
+.key div{background:var(--band);padding:10px 14px;display:flex;gap:12px;align-items:baseline}
+.key b{font:700 italic 18px Oswald,Arial,sans-serif;color:var(--yel);flex:none;width:96px}
+.key span{color:var(--pale);font-size:14px}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:18px}
+.sum div{background:var(--deep);padding:12px;text-align:center}
+.sum b{display:block;font:700 32px Oswald,Arial,sans-serif;color:var(--yel)}
+.sum span{font-size:12px;color:var(--pale);text-transform:uppercase;font-weight:700}
+@media(max-width:560px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="intro">
+  <div class="wrap ig">
+    <div>
+      <h2>Scouting report</h2>
+      <p>Every name on the shortlist with their age, their odds for 2027 and what they'd be worth. Names already drafted are marked with the player who took them. Updates itself from the league sheet.</p>
+      <div class="sum" id="sum"></div>
+    </div>
+    <div class="key">
+      <div><b>Chance</b><span>The UK average chance of dying in 2027 for someone of that age and sex. It ignores illness, so flagged names are likely higher.</span></div>
+      <div><b>Points</b><span>What they'd score: 110 minus their age at death (age on 1 July 2027 shown).</span></div>
+      <div><b>Exp. pts</b><span>Chance × points. A rough guide to value: older names are likelier but worth less.</span></div>
+      <div><b>Illness</b><span>Publicly reported conditions only. Terminal, ongoing or treated.</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tools{background:var(--blk);position:sticky;top:0;z-index:2;border-bottom:2px solid var(--yel)}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;padding-bottom:12px;align-items:center}
+.tools input,.tools select{font:16px "Roboto Condensed",Arial,sans-serif;background:var(--deep);color:#fff;border:2px solid var(--band);padding:9px 10px;min-height:44px}
+.tools input{flex:1 1 200px}
+.tools input:focus,.tools select:focus{outline:2px solid var(--yel);border-color:var(--yel)}
+.tools label{display:flex;align-items:center;gap:6px;color:var(--pale);font-weight:700;min-height:44px;padding:0 4px;cursor:pointer}
+.tools label input{width:20px;height:20px;flex:none;accent-color:var(--yel)}
+.count{color:var(--lbl);font-size:14px;margin-left:auto}
+</style>
+<div class="tools">
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Search names" aria-label="Search names">
+    <select id="sort" aria-label="Sort by">
+      <option value="ev">Sort: expected points</option>
+      <option value="ch">Sort: chance of dying</option>
+      <option value="pt">Sort: points if they die</option>
+      <option value="age">Sort: oldest first</option>
+      <option value="nm">Sort: name A–Z</option>
+    </select>
+    <select id="flt" aria-label="Filter">
+      <option value="all">All names</option>
+      <option value="ill">Any reported illness</option>
+      <option value="Terminal">Terminal illness</option>
+      <option value="High">High risk</option>
+      <option value="Medium">Medium risk</option>
+      <option value="Low">Low risk</option>
+    </select>
+    <label><input type="checkbox" id="avail"> Available only</label>
+    <span class="count" id="count"></span>
+  </div>
+</div>
+
+<style>
+.list{background:var(--navy);padding:18px 0 34px}
+.card{display:grid;grid-template-columns:64px minmax(0,1.4fr) minmax(0,1fr) 130px;gap:0;align-items:stretch;background:var(--band);margin-bottom:2px}
+.card:nth-child(even){background:#102a5e}
+.bd{display:grid;place-items:center;background:var(--deep)}
+.bdg{width:46px;height:46px;display:grid;place-items:center;font:700 italic 19px Oswald,Arial,sans-serif;background:linear-gradient(180deg,#e8182f,#b30017);border:2px solid #fff;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.card.taken .bdg{background:#36456e;border-color:#6b7fa8;color:var(--pale)}
+.who{padding:12px 14px}
+.who h3{font-size:20px}
+.who h3 em{color:var(--yel);font-style:normal;margin-left:6px}
+.who .kf{color:var(--pale);font-size:14px}
+.who .hx{margin-top:6px;font-size:13px;color:var(--pale)}
+.ill{display:inline-block;font:700 11px "Roboto Condensed",Arial,sans-serif;padding:2px 7px;margin-right:6px;letter-spacing:.5px;vertical-align:1px}
+.ill.Terminal{background:var(--red)}.ill.Ongoing{background:#c27c00}.ill.Treated{background:#36456e}
+.odds{padding:12px 14px;display:grid;gap:6px;align-content:center}
+.bar{height:12px;background:var(--deep);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--yel),#ff8a00)}
+.ol{display:flex;justify-content:space-between;font-size:13px;color:var(--pale);gap:8px}
+.ol b{color:#fff}
+.risk{font:700 11px "Roboto Condensed",Arial,sans-serif;padding:2px 7px;letter-spacing:.5px}
+.risk.High{background:var(--red)}.risk.Medium{background:#c27c00}.risk.Low{background:#0e7a3e}
+.pts{display:grid;place-items:center;text-align:center;background:var(--deep);padding:8px}
+.pts b{display:block;font:700 30px/1 Oswald,Arial,sans-serif;color:var(--yel)}
+.pts span{display:block;margin-top:3px;font-size:11px;color:var(--lbl);font-weight:700;text-transform:uppercase}
+.pts .by{margin-top:6px;background:var(--yel);color:var(--blk);font:700 italic 13px Oswald,Arial,sans-serif;padding:3px 8px;text-transform:uppercase}
+.card.taken .who h3,.card.taken .who .kf{opacity:.75}
+@media(max-width:760px){.tools{position:static}.card{grid-template-columns:56px minmax(0,1fr) 96px}.odds{grid-column:2/4;padding-top:0}.pts{grid-row:1;grid-column:3}.bdg{width:40px;height:40px;font-size:16px}.pts b{font-size:24px}}
+.msg{color:var(--pale);padding:20px 0}
+footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padding:20px 16px}
+</style>
+<section class="list">
+  <div class="wrap" id="list"><p class="msg">Loading the shortlist…</p></div>
+</section>
+<footer>Deadpool 2027 · A private game between friends · Chance figures are UK population averages, not predictions about any individual</footer>
+
+<script>
+{
+const BASE="https://docs.google.com/spreadsheets/d/e/2PACX-1vSM2I4JnXSw0WJjl47VktrnjdNOLT1UrWRW_AKaEenHRHnoe7OFT-46tz9FuiKwWk-M7LQH6F2NEAS6/pub?single=true&output=csv&gid=";
+const SRC=window.DP_SRC||{ideas:BASE+"4",picks:BASE+"1"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+function csv(t){const out=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==","){row.push(f);f=""}
+    else if(c=="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!="\r")f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out}
+const get=u=>fetch(u+"&t="+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(csv);
+const num=s=>parseFloat(String(s).replace(/[%,]/g,""))||0;
+const key=s=>String(s||"").trim().toLowerCase();
+const ini=n=>{const w=n.replace(/^(Sir|Dame|Lord|Lady|Prince|Princess|Prof\.?|Dr\.?|Captain|Count|Duke)\s+/i,"").split(/\s+/).filter(w=>w&&!/^[IVX]+$/.test(w));return w.length?(w[0][0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase():"?"};
+let D=[];
+function draw(){
+  const q=key($("q").value),s=$("sort").value,f=$("flt").value,av=$("avail").checked;
+  let L=D.filter(d=>(!q||key(d.n).includes(q)||key(d.kf).includes(q))&&(!av||!d.by)&&(f=="all"||(f=="ill"?d.ill:f=="Terminal"?d.ill=="Terminal":d.risk==f)));
+  const S={ev:(a,b)=>b.ev-a.ev,ch:(a,b)=>b.ch-a.ch,pt:(a,b)=>b.pt-a.pt,age:(a,b)=>b.age-a.age,nm:(a,b)=>a.n.localeCompare(b.n)};
+  L.sort(S[s]);
+  $("count").textContent=`${L.length} of ${D.length}`;
+  const mx=Math.max(...D.map(d=>d.ch),1);
+  $("list").innerHTML=L.length?L.map(d=>`<div class="card${d.by?' taken':''}">
+    <div class="bd"><div class="bdg">${esc(ini(d.n))}</div></div>
+    <div class="who"><h3>${esc(d.n)}<em>${d.age||""}</em></h3><div class="kf">${esc(d.kf)}</div>${d.ill||d.hx?`<div class="hx">${d.ill?`<span class="ill ${esc(d.ill)}">${esc(d.ill.toUpperCase())}</span>`:""}${esc(d.hx)}</div>`:""}</div>
+    <div class="odds"><div class="ol"><span>Chance in 2027 <b>${d.ch.toFixed(1)}%</b></span><span class="risk ${esc(d.risk)}">${esc(d.risk.toUpperCase())}</span></div><div class="bar"><i style="width:${(d.ch/mx*100).toFixed(1)}%"></i></div><div class="ol"><span>Exp. points <b>${d.ev.toFixed(1)}</b></span><span>Born ${esc(d.dob)}</span></div></div>
+    <div class="pts">${d.by?`<div><span>Picked by</span><div class="by">${esc(d.by)}</div></div>`:`<div><b>${d.pt}</b><span>Points if dies</span></div>`}</div>
+  </div>`).join(""):`<p class="msg">No names match.</p>`;
+}
+Promise.all([get(SRC.ideas),get(SRC.picks)]).then(([I,P])=>{
+  const by={};P.slice(1).forEach(r=>{if(r[2])by[key(r[2])]=r[0]});
+  const h=I.findIndex(r=>key(r[0])=="name");
+  D=I.slice(h+1).filter(r=>r[0]).map(r=>({n:r[0],kf:r[1],dob:r[3],age:num(r[5])||num(r[4]),ch:num(r[6]),risk:r[7]||"Low",pt:num(r[8]),ev:num(r[9]),hx:r[10]||"",ill:r[12]||"",by:by[key(r[0])]||""}));
+  const taken=D.filter(d=>d.by).length;
+  $("sum").innerHTML=[[D.length,"Names"],[D.length-taken,"Available"],[taken,"Already picked"],[D.filter(d=>d.ill=="Terminal").length,"Terminal"]].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+  draw();
+}).catch(()=>{$("list").innerHTML=`<p class="msg">Couldn't reach the shortlist just now. Try refreshing in a minute.</p>`});
+["q","sort","flt","avail"].forEach(id=>$(id).addEventListener("input",draw));
+}
+</script>
+</body>
+</html>
