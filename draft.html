@@ -132,10 +132,10 @@ footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padd
   <details class="conn" id="conn">
     <summary>Spreadsheet connection <span class="pill off" id="connPill">NOT CONNECTED</span></summary>
     <div class="body">
-      <p class="small">Paste the web app address from the sheet's Apps Script (Deploy → Web app) and your PIN, then test. Saved on this device only.</p>
+      <p class="small">Paste the web app address from the sheet's Apps Script (Deploy → Web app), then test. Saved on this device only.</p>
       <div class="cgrid">
         <label>Web app address<input id="cUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
-        <label>PIN<input id="cPin" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 1908"></label>
+        <label>PIN (optional)<input id="cPin" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Leave blank"></label>
       </div>
       <div class="row" style="margin-top:10px">
         <button type="button" class="btn yel" id="cTest">Save &amp; test connection</button>
@@ -233,7 +233,7 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e)
 const clean=s=>String(s||"").replace(/[\u0000-\u001f]/g," ").replace(/^[=+\-@\s]+/,"").trim().slice(0,60);
 
 let PLAYERS=[],POOL=[],byKey={},S=null,C=ls.get(KEYC)||{url:CFG.SAVE_URL,pin:"",ok:false,auto:true},SEL=null;
-const connected=()=>!!(C.url&&C.pin&&C.ok);
+const connected=()=>!!(C.url&&C.ok);
 
 function seq(){const out=[];for(let r=0;r<ROUNDS;r++){const o=S.snake&&r%2?[...S.order].reverse():S.order;o.forEach(p=>out.push({r,p}))}return out}
 const squad=p=>S.picks.filter(x=>x.player===p);
@@ -245,7 +245,7 @@ function save(){ls.set(KEYST,S)}
 
 /* ---- spreadsheet calls ---- */
 async function call(body){
-  if(!C.url||!C.pin)throw new Error("Not connected to the spreadsheet yet.");
+  if(!C.url)throw new Error("Not connected to the spreadsheet yet.");
   const r=await fetch(C.url,{method:"POST",body:JSON.stringify(Object.assign({pin:C.pin},body))});
   let j;try{j=await r.json()}catch(e){throw new Error("The spreadsheet didn't reply properly. Check the web app address.")}
   if(!j.ok)throw new Error(j.error||"The spreadsheet refused the change.");
@@ -260,13 +260,12 @@ async function syncPicks(list){ // list of {player,slot,name}; name "" clears th
 function setConnUI(){
   $("cUrl").value=C.url||"";$("cPin").value=C.pin||"";$("autoSave").checked=C.auto!==false;
   const p=$("connPill");
-  if(connected()){p.textContent="CONNECTED";p.className="pill on"}else if(C.url&&C.pin){p.textContent="NOT TESTED";p.className="pill bad"}else{p.textContent="NOT CONNECTED";p.className="pill off"}
+  if(connected()){p.textContent="CONNECTED";p.className="pill on"}else if(C.url){p.textContent="NOT TESTED";p.className="pill bad"}else{p.textContent="NOT CONNECTED";p.className="pill off"}
 }
 $("cTest").onclick=async()=>{
   C.url=$("cUrl").value.trim();C.pin=$("cPin").value.replace(/\s+/g,"");$("cPin").value=C.pin;C.ok=false;ls.set(KEYC,C);setConnUI();
   const m=$("connMsg");
   if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(C.url)){m.textContent="That doesn't look like an Apps Script web app address (it starts https://script.google.com/macros/s/…).";return}
-  if(!C.pin){m.textContent="Enter the PIN.";return}
   m.textContent="Testing…";
   try{await call({picks:[]});C.ok=true;ls.set(KEYC,C);setConnUI();m.textContent="Connected. Picks will save to the Picks tab.";$("conn").open=false;render()}
   catch(e){m.textContent=e.message;setConnUI()}
