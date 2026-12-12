@@ -48,6 +48,24 @@ nav a:hover,nav a:focus-visible{background:var(--band);color:#fff;outline:none}
 <div class="ticker"><b>NEWS</b><div id="tick"></div></div>
 
 <style>
+.cd{background:linear-gradient(180deg,#14326f,#0b1e4d);border-bottom:2px solid var(--blk)}
+.cd .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:14px;padding-bottom:14px}
+.cd h2{font-size:clamp(20px,3vw,28px)}
+.cd p{margin:2px 0 0;color:var(--pale);font-size:14px}
+.clock{display:flex;gap:6px}
+.clock div{background:var(--blk);border:2px solid var(--yel);min-width:72px;text-align:center;padding:6px 8px 4px}
+.clock b{display:block;font:700 34px/1 Oswald,Arial,sans-serif;color:var(--yel);font-variant-numeric:tabular-nums}
+.clock span{font:700 11px "Roboto Condensed",Arial,sans-serif;color:var(--lbl);text-transform:uppercase}
+@media(max-width:560px){.clock div{min-width:0;flex:1}.clock{width:100%}.clock b{font-size:28px}}
+</style>
+<section class="cd" aria-live="off">
+  <div class="wrap">
+    <div><h2 id="cdh">Countdown to kick-off</h2><p id="cdp">Season starts 00:00, Friday 1 January 2027</p></div>
+    <div class="clock" id="clock"><div><b id="cdD">–</b><span>Days</span></div><div><b id="cdH">–</b><span>Hrs</span></div><div><b id="cdM">–</b><span>Mins</span></div><div><b id="cdS">–</b><span>Secs</span></div></div>
+  </div>
+</section>
+
+<style>
 .hero{background:var(--navy);padding:28px 0 34px}
 .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -66,6 +84,8 @@ nav a:hover,nav a:focus-visible{background:var(--band);color:#fff;outline:none}
 .board td.ld{color:var(--pale);font:italic 400 14px "Roboto Condensed",Arial,sans-serif}
 .board tr.lead td.nm{color:var(--yel)}
 .foot{border-top:4px solid var(--red);margin-top:0}
+@media(max-width:560px){.badge{display:none}.live{padding:0 14px}.board th:last-child,.board td:last-child{display:none}.board td{font-size:15px;height:50px}.board td.nm{font-size:17px;padding-left:10px}.board td.pt{font-size:22px}.board td.pos{width:40px;font-size:22px}.board th{font-size:10px;padding:8px 3px}}
+
 .note{color:var(--lbl);font-style:italic;font-size:13px;margin:8px 0 0}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:12px}
 .stat{background:var(--band);padding:14px;text-align:center}
@@ -153,6 +173,22 @@ footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padd
 </section>
 <footer>Deadpool 2027 · A private game between friends · Health updates come from public news reports, checked monthly</footer>
 
+<script>
+{
+const START=Date.UTC(2027,0,1,0,0,0),END=Date.UTC(2028,0,1,0,0,0);
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
+function tick(){
+  const now=Date.now();let target=START;
+  if(now>=START&&now<END){target=END;$("cdh").textContent="Season live";$("cdp").textContent="Time left in the 2027 season · final whistle 23:59, 31 December 2027"}
+  else if(now>=END){$("cdh").textContent="Full time";$("cdp").textContent="The 2027 season is over";["cdD","cdH","cdM","cdS"].forEach(i=>$(i).textContent="00");return}
+  let s=Math.max(0,Math.floor((target-now)/1000));
+  $("cdD").textContent=Math.floor(s/86400);s%=86400;
+  $("cdH").textContent=pad(Math.floor(s/3600));s%=3600;
+  $("cdM").textContent=pad(Math.floor(s/60));$("cdS").textContent=pad(s%60);
+}
+tick();setInterval(tick,1000);
+}
+</script>
 <script>
 {
 const BASE="https://docs.google.com/spreadsheets/d/e/2PACX-1vSM2I4JnXSw0WJjl47VktrnjdNOLT1UrWRW_AKaEenHRHnoe7OFT-46tz9FuiKwWk-M7LQH6F2NEAS6/pub?single=true&output=csv&gid=";
