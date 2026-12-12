@@ -135,7 +135,7 @@ footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padd
       <p class="small">Paste the web app address from the sheet's Apps Script (Deploy → Web app) and your PIN, then test. Saved on this device only.</p>
       <div class="cgrid">
         <label>Web app address<input id="cUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
-        <label>PIN<input id="cPin" type="password" autocomplete="off"></label>
+        <label>PIN<input id="cPin" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 1908"></label>
       </div>
       <div class="row" style="margin-top:10px">
         <button type="button" class="btn yel" id="cTest">Save &amp; test connection</button>
@@ -263,7 +263,7 @@ function setConnUI(){
   if(connected()){p.textContent="CONNECTED";p.className="pill on"}else if(C.url&&C.pin){p.textContent="NOT TESTED";p.className="pill bad"}else{p.textContent="NOT CONNECTED";p.className="pill off"}
 }
 $("cTest").onclick=async()=>{
-  C.url=$("cUrl").value.trim();C.pin=$("cPin").value.trim();C.ok=false;ls.set(KEYC,C);setConnUI();
+  C.url=$("cUrl").value.trim();C.pin=$("cPin").value.replace(/\s+/g,"");$("cPin").value=C.pin;C.ok=false;ls.set(KEYC,C);setConnUI();
   const m=$("connMsg");
   if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(C.url)){m.textContent="That doesn't look like an Apps Script web app address (it starts https://script.google.com/macros/s/…).";return}
   if(!C.pin){m.textContent="Enter the PIN.";return}
