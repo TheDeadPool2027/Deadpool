@@ -58,13 +58,14 @@ nav a:hover,nav a:focus-visible,nav a.on{background:var(--band);color:#fff;outli
   <div class="wrap ig">
     <div>
       <h2>Scouting report</h2>
-      <p>Every name on the shortlist with their age, their odds for 2027 and what they'd be worth. Names already drafted are marked with the player who took them. Updates itself from the league sheet.</p>
+      <p>Every name on the shortlist with their age, their odds for 2027 and what they'd be worth. Names already drafted are marked with the player who took them. International names have blue badges: each squad needs at least 5 British names out of 7. Updates itself from the league sheet.</p>
       <div class="sum" id="sum"></div>
     </div>
     <div class="key">
       <div><b>Chance</b><span>The UK average chance of dying in 2027 for someone of that age and sex. It ignores illness, so flagged names are likely higher.</span></div>
       <div><b>Points</b><span>What they'd score: 110 minus their age at death (age on 1 July 2027 shown).</span></div>
       <div><b>Exp. pts</b><span>Chance × points. A rough guide to value: older names are likelier but worth less.</span></div>
+      <div><b>Origin</b><span>Red badge British, blue badge international. Up to 2 of your 7 can be international.</span></div>
       <div><b>Illness</b><span>Publicly reported conditions only. Terminal, ongoing or treated.</span></div>
     </div>
   </div>
@@ -94,6 +95,8 @@ nav a:hover,nav a:focus-visible,nav a.on{background:var(--band);color:#fff;outli
       <option value="all">All names</option>
       <option value="ill">Any reported illness</option>
       <option value="Terminal">Terminal illness</option>
+      <option value="brit">British only</option>
+      <option value="intl">International only</option>
       <option value="High">High risk</option>
       <option value="Medium">Medium risk</option>
       <option value="Low">Low risk</option>
@@ -109,10 +112,12 @@ nav a:hover,nav a:focus-visible,nav a.on{background:var(--band);color:#fff;outli
 .card:nth-child(even){background:#102a5e}
 .bd{display:grid;place-items:center;background:var(--deep)}
 .bdg{width:46px;height:46px;display:grid;place-items:center;font:700 italic 19px Oswald,Arial,sans-serif;background:linear-gradient(180deg,#e8182f,#b30017);border:2px solid #fff;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.bdg.intl{background:linear-gradient(180deg,#2a8fe0,#0b4f9c)}
+.org{display:inline-block;background:#0b4f9c;color:#fff;font:700 11px "Roboto Condensed",Arial,sans-serif;letter-spacing:.05em;padding:2px 6px;margin-left:8px;vertical-align:middle;font-style:normal}
 .card.taken .bdg{background:#36456e;border-color:#6b7fa8;color:var(--pale)}
 .who{padding:12px 14px}
 .who h3{font-size:20px}
-.who h3 em{color:var(--yel);font-style:normal;margin-left:6px}
+.who h3 em{color:var(--yel);font-style:normal;margin-left:6px;white-space:nowrap;display:inline-block}
 .who .kf{color:var(--pale);font-size:14px}
 .who .hx{margin-top:6px;font-size:13px;color:var(--pale)}
 .ill{display:inline-block;font:700 11px "Roboto Condensed",Arial,sans-serif;padding:2px 7px;margin-right:6px;letter-spacing:.5px;vertical-align:1px}
@@ -129,7 +134,7 @@ nav a:hover,nav a:focus-visible,nav a.on{background:var(--band);color:#fff;outli
 .pts span{display:block;margin-top:3px;font-size:11px;color:var(--lbl);font-weight:700;text-transform:uppercase}
 .pts .by{margin-top:6px;background:var(--yel);color:var(--blk);font:700 italic 13px Oswald,Arial,sans-serif;padding:3px 8px;text-transform:uppercase}
 .card.taken .who h3,.card.taken .who .kf{opacity:.75}
-@media(max-width:760px){.tools{position:static}.card{grid-template-columns:56px minmax(0,1fr) 96px}.odds{grid-column:2/4;padding-top:0}.pts{grid-row:1;grid-column:3}.bdg{width:40px;height:40px;font-size:16px}.pts b{font-size:24px}}
+@media(max-width:760px){.tools{position:static}.card{grid-template-columns:56px minmax(0,1fr) 96px}.odds{grid-column:2/4;padding-top:0}.pts{grid-row:1;grid-column:3}.bdg{width:40px;height:40px;font-size:16px}.pts b{font-size:24px}.who{padding:10px}.who h3{font-size:17px;overflow-wrap:anywhere}}
 .msg{color:var(--pale);padding:20px 0}
 footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padding:20px 16px}
 </style>
@@ -157,14 +162,14 @@ const ini=n=>{const w=n.replace(/^(Sir|Dame|Lord|Lady|Prince|Princess|Prof\.?|Dr
 let D=[];
 function draw(){
   const q=key($("q").value),s=$("sort").value,f=$("flt").value,av=$("avail").checked;
-  let L=D.filter(d=>(!q||key(d.n).includes(q)||key(d.kf).includes(q))&&(!av||!d.by)&&(f=="all"||(f=="ill"?d.ill:f=="Terminal"?d.ill=="Terminal":d.risk==f)));
+  let L=D.filter(d=>(!q||key(d.n).includes(q)||key(d.kf).includes(q))&&(!av||!d.by)&&(f=="all"||(f=="ill"?d.ill:f=="Terminal"?d.ill=="Terminal":f=="intl"?d.intl:f=="brit"?!d.intl:d.risk==f)));
   const S={ev:(a,b)=>b.ev-a.ev,ch:(a,b)=>b.ch-a.ch,pt:(a,b)=>b.pt-a.pt,age:(a,b)=>b.age-a.age,nm:(a,b)=>a.n.localeCompare(b.n)};
   L.sort(S[s]);
   $("count").textContent=`${L.length} of ${D.length}`;
   const mx=Math.max(...D.map(d=>d.ch),1);
   $("list").innerHTML=L.length?L.map(d=>`<div class="card${d.by?' taken':''}">
-    <div class="bd"><div class="bdg">${esc(ini(d.n))}</div></div>
-    <div class="who"><h3>${esc(d.n)}<em>${d.age||""}</em></h3><div class="kf">${esc(d.kf)}</div>${d.ill||d.hx?`<div class="hx">${d.ill?`<span class="ill ${esc(d.ill)}">${esc(d.ill.toUpperCase())}</span>`:""}${esc(d.hx)}</div>`:""}</div>
+    <div class="bd"><div class="bdg${d.intl?" intl":""}">${esc(ini(d.n))}</div></div>
+    <div class="who"><h3>${esc(d.n)}<em>${d.age||""}</em>${d.intl?`<span class="org">INTL</span>`:""}</h3><div class="kf">${esc(d.kf)}</div>${d.ill||d.hx?`<div class="hx">${d.ill?`<span class="ill ${esc(d.ill)}">${esc(d.ill.toUpperCase())}</span>`:""}${esc(d.hx)}</div>`:""}</div>
     <div class="odds"><div class="ol"><span>Chance in 2027 <b>${d.ch.toFixed(1)}%</b></span><span class="risk ${esc(d.risk)}">${esc(d.risk.toUpperCase())}</span></div><div class="bar"><i style="width:${(d.ch/mx*100).toFixed(1)}%"></i></div><div class="ol"><span>Exp. points <b>${d.ev.toFixed(1)}</b></span><span>Born ${esc(d.dob)}</span></div></div>
     <div class="pts">${d.by?`<div><span>Picked by</span><div class="by">${esc(d.by)}</div></div>`:`<div><b>${d.pt}</b><span>Points if dies</span></div>`}</div>
   </div>`).join(""):`<p class="msg">No names match.</p>`;
@@ -172,9 +177,9 @@ function draw(){
 Promise.all([get(SRC.ideas),get(SRC.picks)]).then(([I,P])=>{
   const by={};P.slice(1).forEach(r=>{if(r[2])by[key(r[2])]=r[0]});
   const h=I.findIndex(r=>key(r[0])=="name");
-  D=I.slice(h+1).filter(r=>r[0]).map(r=>({n:r[0],kf:r[1],dob:r[3],age:num(r[5])||num(r[4]),ch:num(r[6]),risk:r[7]||"Low",pt:num(r[8]),ev:num(r[9]),hx:r[10]||"",ill:r[12]||"",by:by[key(r[0])]||""}));
+  D=I.slice(h+1).filter(r=>r[0]).map(r=>({n:r[0],kf:r[1],dob:r[3],age:num(r[5])||num(r[4]),ch:num(r[6]),risk:r[7]||"Low",pt:num(r[8]),ev:num(r[9]),hx:r[10]||"",ill:r[12]||"",intl:key(r[13])=="international",by:by[key(r[0])]||""}));
   const taken=D.filter(d=>d.by).length;
-  $("sum").innerHTML=[[D.length,"Names"],[D.length-taken,"Available"],[taken,"Already picked"],[D.filter(d=>d.ill=="Terminal").length,"Terminal"]].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+  $("sum").innerHTML=[[D.length,"Names"],[D.length-taken,"Available"],[taken,"Already picked"],[D.filter(d=>d.intl).length,"International"]].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
   draw();
 }).catch(()=>{$("list").innerHTML=`<p class="msg">Couldn't reach the shortlist just now. Try refreshing in a minute.</p>`});
 ["q","sort","flt","avail"].forEach(id=>$(id).addEventListener("input",draw));
