@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draft night · Deadpool 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto+Condensed:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--navy:#0b1e4d;--band:#14326f;--deep:#06132f;--blk:#050a1a;--red:#d6001c;--yel:#ffd100;--pale:#c9d6f2;--lbl:#9db4e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--blk);color:#fff;font:16px/1.5 "Roboto Condensed",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Arial,sans-serif;font-style:italic;margin:0;line-height:1.05;text-transform:uppercase}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(180deg,#e0142d 0,#d6001c 55%,#a80016 100%);border-bottom:4px solid var(--yel)}
+.top{display:flex;align-items:stretch;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:14px;padding:14px 0;color:#fff;text-decoration:none}
+.logo h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.5px;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.badge{background:#fff;color:var(--red);font:700 italic 15px Oswald,Arial,sans-serif;padding:4px 10px;transform:skewX(-12deg)}
+.live{background:var(--yel);color:var(--blk);font:700 italic 18px Oswald,Arial,sans-serif;display:flex;align-items:center;gap:8px;padding:0 22px}
+nav{background:var(--blk)}
+nav .wrap{display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;color:var(--yel);text-decoration:none;font:700 14px Oswald,Arial,sans-serif;text-transform:uppercase;padding:10px 16px;border-right:1px solid #1d2a4d}
+nav a:hover,nav a:focus-visible,nav a.on{background:var(--band);color:#fff;outline:none}
+@media(max-width:560px){.badge{display:none}.live{padding:0 14px}}
+</style>
+<header>
+  <div class="wrap top">
+    <a class="logo" href="index.html"><h1>Deadpool 2027</h1><span class="badge">DRAFT</span></a>
+    <div class="live">NIGHT</div>
+  </div>
+</header>
+<nav><div class="wrap"><a href="index.html#table">League table</a><a href="index.html#news">Health watch</a><a href="index.html#squads">Squads</a><a href="ideas.html">Scouting report</a><a href="draft.html" class="on">Draft night</a><a href="index.html#rules">Rules</a></div></nav>
+
+<style>
+.intro{background:var(--navy);padding:22px 0;border-bottom:2px solid var(--blk)}
+.intro h2{font-size:clamp(26px,4vw,38px)}
+.intro p{color:var(--pale);margin:8px 0 0;max-width:70ch}
+.panel{background:var(--navy);margin:16px 0;padding:16px;border-left:6px solid var(--red)}
+.panel h3{font-size:22px;margin-bottom:10px}
+.small{font-size:14px;color:var(--pale)}
+.btn{font:700 16px Oswald,Arial,sans-serif;text-transform:uppercase;background:var(--red);color:#fff;border:2px solid #fff;padding:10px 18px;min-height:44px;cursor:pointer}
+.btn.alt{background:var(--band);border-color:var(--lbl)}
+.btn.yel{background:var(--yel);color:var(--blk);border-color:var(--yel)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select{font:16px "Roboto Condensed",Arial,sans-serif;background:var(--deep);color:#fff;border:2px solid var(--band);padding:9px 10px;min-height:44px;width:100%}
+label{display:block;font-weight:700;color:var(--lbl);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+label>input,label>select{margin-top:4px;text-transform:none;letter-spacing:0;font-weight:400}
+.order{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:2px;max-width:520px}
+.order li{display:flex;align-items:center;gap:10px;background:var(--band);padding:6px 8px 6px 12px}
+.order li b{font:700 italic 22px Oswald,Arial,sans-serif;color:var(--yel);width:28px}
+.order li span{flex:1;font:700 18px Oswald,Arial,sans-serif;text-transform:uppercase}
+.order li button:disabled{opacity:.3}
+.order li button{background:var(--deep);color:#fff;border:1px solid var(--lbl);width:44px;height:40px;font-size:18px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chk{display:flex;align-items:center;gap:8px;color:var(--pale);font-size:16px;text-transform:none;letter-spacing:0;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--yel)}
+.clock{display:grid;grid-template-columns:auto 1fr auto;align-items:stretch;background:var(--blk);border:3px solid var(--yel);margin:16px 0 0}
+.clock .rd{background:var(--yel);color:var(--blk);padding:10px 16px;font:700 italic 15px Oswald,Arial,sans-serif;text-transform:uppercase;display:grid;place-items:center;text-align:center;line-height:1.15}
+.clock .rd b{display:block;font-size:30px}
+.clock .who{padding:10px 16px}
+.clock .who small{color:var(--yel);font:700 13px Oswald,Arial,sans-serif;letter-spacing:.08em}
+.clock .who h3{font-size:clamp(28px,5vw,44px)}
+.clock .need{padding:10px 16px;color:var(--pale);font-size:14px;align-self:center;text-align:right}
+@media(max-width:620px){.clock{grid-template-columns:auto 1fr}.clock .need{grid-column:1/3;text-align:left;border-top:1px solid var(--band)}}
+.pickgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:760px){.pickgrid{grid-template-columns:minmax(0,1fr)}}
+.or{font:700 italic 15px Oswald,Arial,sans-serif;color:var(--yel);margin:6px 0}
+.custom{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px}
+.preview{background:var(--deep);padding:12px 14px;min-height:90px;border:1px solid var(--band)}
+.preview h4{margin:0;font:700 italic 22px Oswald,Arial,sans-serif;text-transform:uppercase}
+.preview p{margin:4px 0 0;color:var(--pale);font-size:14px}
+.tag{display:inline-block;font:700 11px "Roboto Condensed",Arial,sans-serif;letter-spacing:.05em;padding:2px 6px;margin-right:6px;color:#fff;vertical-align:middle}
+.tag.intl{background:#0b4f9c}.tag.brit{background:var(--red)}.tag.High{background:#8a0012}.tag.Medium{background:#c27c00}.tag.Low{background:#1d6b35}.tag.ill{background:#36456e}
+#pickMsg{min-height:24px;margin-top:8px;font-weight:700}
+#pickMsg.err{color:#ff8a8a}#pickMsg.ok{color:#8fe3a1}
+.boardwrap{overflow-x:auto;margin-top:16px}
+table.board{border-collapse:separate;border-spacing:2px;width:100%;min-width:720px}
+.board th{background:var(--red);color:#fff;font:700 italic 16px Oswald,Arial,sans-serif;text-transform:uppercase;padding:8px;text-align:left}
+.board th.sl{background:var(--blk);color:var(--yel);width:84px;font-size:13px;font-style:normal}
+.board td{background:var(--band);padding:8px;vertical-align:top;font-size:15px;height:52px}
+.board td.sl{background:var(--deep);color:var(--lbl);font:700 13px Oswald,Arial,sans-serif;text-transform:uppercase}
+.board td.res{background:#0e2552}
+.board td.empty{color:#5c6f9e}
+.board td.now{outline:3px solid var(--yel);outline-offset:-3px}
+.board td.last{background:#1d4691}
+.board td b{display:block;font-weight:700}
+.board td small{color:var(--pale)}
+.board th small{display:block;font:400 12px "Roboto Condensed",Arial,sans-serif;font-style:normal;text-transform:none;color:#ffd6db}
+.dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:middle}
+.dot.intl{background:#2a8fe0}.dot.brit{background:#ff3048}
+.done{background:var(--red);padding:16px;margin-top:16px;font:700 italic 22px Oswald,Arial,sans-serif;text-transform:uppercase}
+textarea{width:100%;min-height:160px;font:14px ui-monospace,Menlo,monospace;background:var(--deep);color:#fff;border:2px solid var(--band);padding:10px}
+#saveMsg{min-height:22px;margin-top:8px;font-weight:700}
+#saveMsg.err{color:#ff8a8a}#saveMsg.ok{color:#8fe3a1}
+footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padding:20px 16px;margin-top:24px}
+[hidden]{display:none!important}
+</style>
+
+<section class="intro">
+  <div class="wrap">
+    <h2>Draft night</h2>
+    <p>For the draft host. Set the order, then pick for whoever is on the clock: choose a name from the scouting report or type in your own. Rounds 1 to 5 are the five picks; rounds 6 and 7 are the two reserves. Each squad needs at least 5 British names, so the page won't allow a third international. Progress saves on this device, so a refresh won't lose anything.</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <p class="msg" id="loadMsg">Loading players and the scouting report…</p>
+
+  <div class="panel" id="setup" hidden>
+    <h3>1. Draft order</h3>
+    <ol class="order" id="order"></ol>
+    <div class="row">
+      <button type="button" class="btn alt" id="shuffle">Shuffle order</button>
+      <label class="chk"><input type="checkbox" id="snake"> Snake order (reverses every round)</label>
+    </div>
+    <p class="small">NFL style keeps the same order every round. Snake order flips it each round, so whoever picks last in round 1 picks first in round 2.</p>
+    <button type="button" class="btn yel" id="start">Start the draft</button>
+  </div>
+
+  <div id="live" hidden>
+    <div class="clock">
+      <div class="rd">Round<b id="cRound">1</b><span id="cOverall"></span></div>
+      <div class="who"><small id="cSlot">ON THE CLOCK · PICK 1</small><h3 id="cWho">—</h3></div>
+      <div class="need" id="cNeed"></div>
+    </div>
+
+    <div class="panel" id="pickPanel">
+      <div class="pickgrid">
+        <div>
+          <label>Search the scouting report<input id="search" type="search" placeholder="Type to narrow the list"></label>
+          <label style="margin-top:8px">Choose a name<select id="pickSel"></select></label>
+          <div class="or">— OR ADD A CUSTOM NAME —</div>
+          <div class="custom">
+            <label>Name<input id="custName" type="text" maxlength="60" placeholder="e.g. Someone not on the list"></label>
+            <label>Origin<select id="custOrigin"><option value="British">British</option><option value="International">International</option></select></label>
+          </div>
+        </div>
+        <div>
+          <div class="preview" id="preview"><p>Choose or type a name to see the details.</p></div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn yel" id="confirm">Confirm pick</button>
+            <button type="button" class="btn alt" id="undo">Undo last pick</button>
+          </div>
+          <div id="pickMsg" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="done" id="doneBanner" hidden>Draft complete. Save it to the sheet below.</div>
+
+    <div class="boardwrap"><table class="board" id="board"></table></div>
+
+    <div class="panel" id="savePanel">
+      <h3>2. Save to the league sheet</h3>
+      <div id="direct">
+        <p class="small">This writes every name on the board into the Picks tab, replacing what's there now. Dates of birth get filled in afterwards.</p>
+        <div class="row">
+          <label style="max-width:180px">PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>
+          <label class="chk"><input type="checkbox" id="okReplace"> Replace the current picks in the sheet</label>
+        </div>
+        <button type="button" class="btn" id="save">Save to sheet</button>
+        <div id="saveMsg" role="status" aria-live="polite"></div>
+      </div>
+      <p class="small" id="noDirect" hidden>Direct saving isn't switched on yet. Use the copy option below.</p>
+      <details style="margin-top:12px">
+        <summary class="small" style="cursor:pointer">Copy the picks instead (paste into cell C2 of the Picks tab, or send to Claude)</summary>
+        <textarea id="copyBox" readonly></textarea>
+        <button type="button" class="btn alt" id="copyBtn">Copy</button>
+      </details>
+      <button type="button" class="btn alt" id="reset" style="margin-top:14px">Start over</button>
+      <span class="small" id="resetMsg"></span>
+    </div>
+  </div>
+</main>
+<footer>Deadpool 2027 · A private game between friends · Draft night</footer>
+
+<script>
+{
+const CFG={SAVE_URL:""}; // paste the Apps Script web app address here to switch on direct saving
+const BASE="https://docs.google.com/spreadsheets/d/e/2PACX-1vSM2I4JnXSw0WJjl47VktrnjdNOLT1UrWRW_AKaEenHRHnoe7OFT-46tz9FuiKwWk-M7LQH6F2NEAS6/pub?single=true&output=csv&gid=";
+const SRC=window.DP_SRC||{ideas:BASE+"4",picks:BASE+"1"};
+const ROUNDS=7,MAX_INTL=2,KEYST="dp2027_draft";
+const SLOTS=["Pick 1","Pick 2","Pick 3","Pick 4","Pick 5","Reserve 1","Reserve 2"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const key=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
+function csv(t){const out=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==","){row.push(f);f=""}
+    else if(c=="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!="\r")f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out}
+const get=u=>fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(csv);
+const store={get(){try{return JSON.parse(localStorage.getItem(KEYST)||"null")}catch(e){return null}},set(v){try{localStorage.setItem(KEYST,JSON.stringify(v))}catch(e){}},clear(){try{localStorage.removeItem(KEYST)}catch(e){}}};
+const clean=s=>String(s||"").replace(/[\u0000-\u001f]/g," ").replace(/^[=+\-@\s]+/,"").trim().slice(0,60);
+
+let PLAYERS=[],POOL=[],byKey={},S=null;
+
+function seq(){ // overall pick order: [{round,player}]
+  const out=[];for(let r=0;r<ROUNDS;r++){const o=S.snake&&r%2?[...S.order].reverse():S.order;o.forEach(p=>out.push({r,p}))}return out}
+const squad=p=>S.picks.filter(x=>x.player===p);
+const intlCount=p=>squad(p).filter(x=>x.origin==="International").length;
+const taken=n=>S.picks.some(x=>key(x.name)===key(n));
+function save(){store.set(S)}
+
+function renderOrder(){
+  $("order").innerHTML=S.order.map((p,i)=>`<li><b>${i+1}</b><span>${esc(p)}</span><button type="button" data-up="${i}" aria-label="Move ${esc(p)} up" ${i?"":"disabled"}>▲</button><button type="button" data-dn="${i}" aria-label="Move ${esc(p)} down" ${i<S.order.length-1?"":"disabled"}>▼</button></li>`).join("");
+  $("snake").checked=!!S.snake;
+}
+$("order").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  const i=+(b.dataset.up??b.dataset.dn),j=b.dataset.up!=null?i-1:i+1;if(j<0||j>=S.order.length)return;
+  [S.order[i],S.order[j]]=[S.order[j],S.order[i]];save();renderOrder()});
+$("shuffle").onclick=()=>{for(let i=S.order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.order[i],S.order[j]]=[S.order[j],S.order[i]]}save();renderOrder()};
+$("snake").onchange=()=>{S.snake=$("snake").checked;save()};
+$("start").onclick=()=>{S.started=true;save();show()};
+
+function current(){const q=seq();return S.picks.length<q.length?q[S.picks.length]:null}
+
+function fillSelect(){
+  const q=key($("search").value),c=current();
+  const full=c&&intlCount(c.p)>=MAX_INTL;
+  const avail=POOL.filter(d=>!taken(d.n)&&(!q||key(d.n).includes(q)||key(d.kf).includes(q)));
+  const grp=(o,lab)=>{const L=avail.filter(d=>d.o===o).sort((a,b)=>a.n.localeCompare(b.n));
+    return L.length?`<optgroup label="${lab} (${L.length})">${L.map(d=>`<option value="${esc(d.n)}"${o==="International"&&full?" disabled":""}>${esc(d.n)} · ${d.age} · ${esc(d.risk)}${d.ill?" · "+esc(d.ill):""}</option>`).join("")}</optgroup>`:""};
+  $("pickSel").innerHTML=`<option value="">${avail.length?"Choose…":"No names match"}</option>`+grp("British","British")+grp("International",full?"International — limit reached":"International");
+  preview();
+}
+function chosen(){
+  const cn=clean($("custName").value);
+  if(cn){const hit=byKey[key(cn)];return hit?{name:hit.n,origin:hit.o,d:hit,custom:false}:{name:cn,origin:$("custOrigin").value,d:null,custom:true}}
+  const v=$("pickSel").value;if(!v)return null;const d=byKey[key(v)];return{name:d.n,origin:d.o,d,custom:false}}
+function preview(){
+  const c=chosen(),el=$("preview");
+  if(!c){el.innerHTML=`<p>Choose or type a name to see the details.</p>`;return}
+  const o=c.origin==="International"?`<span class="tag intl">INTERNATIONAL</span>`:`<span class="tag brit">BRITISH</span>`;
+  if(c.d){const d=c.d;el.innerHTML=`<h4>${esc(d.n)}</h4><p>${o}<span class="tag ${esc(d.risk)}">${esc(d.risk.toUpperCase())}</span>${d.ill?`<span class="tag ill">${esc(d.ill.toUpperCase())}</span>`:""}</p><p>${esc(d.kf)} · aged ${d.age} · ${esc(d.ch)} chance in 2027 · ${esc(d.pt)} pts if they die</p>${d.hx?`<p>${esc(d.hx)}</p>`:""}`}
+  else el.innerHTML=`<h4>${esc(c.name)}</h4><p>${o}<span class="tag ill">CUSTOM</span></p><p>Not on the scouting report. Date of birth gets added after the draft.</p>`;
+}
+["search"].forEach(id=>$(id).addEventListener("input",fillSelect));
+$("pickSel").addEventListener("change",()=>{$("custName").value="";preview();msg("")});
+$("custName").addEventListener("input",()=>{if($("custName").value)$("pickSel").value="";preview();msg("")});
+$("custOrigin").addEventListener("change",preview);
+const msg=(t,c="")=>{$("pickMsg").textContent=t;$("pickMsg").className=c};
+
+$("confirm").onclick=()=>{
+  const cur=current();if(!cur)return;
+  const c=chosen();if(!c)return msg("Choose a name from the list or type a custom one.","err");
+  if(taken(c.name)){const w=S.picks.find(x=>key(x.name)===key(c.name));return msg(`${c.name} has already gone to ${w.player}.`,"err")}
+  if(c.origin==="International"&&intlCount(cur.p)>=MAX_INTL)return msg(`${cur.p} already has ${MAX_INTL} international names. This one has to be British.`,"err");
+  S.picks.push({player:cur.p,slot:SLOTS[cur.r],name:c.name,origin:c.origin,custom:c.custom});
+  save();$("custName").value="";$("search").value="";msg(`${c.name} to ${cur.p}.`,"ok");show();
+  $("search").focus();
+};
+$("undo").onclick=()=>{const x=S.picks.pop();if(!x)return;save();msg(`Undone: ${x.name} (${x.player}).`);show()};
+
+function renderBoard(){
+  const cur=current(),last=S.picks[S.picks.length-1];
+  let h=`<thead><tr><th class="sl">Slot</th>${S.order.map(p=>{const n=intlCount(p);return`<th>${esc(p)}<small>${squad(p).length}/7 · ${n} intl</small></th>`}).join("")}</tr></thead><tbody>`;
+  SLOTS.forEach((s,r)=>{h+=`<tr><td class="sl">${esc(s)}</td>`+S.order.map(p=>{
+    const x=S.picks.find(y=>y.player===p&&y.slot===s);
+    const isNow=cur&&cur.p===p&&cur.r===r,isLast=x&&last===x;
+    const cls=[r>=5?"res":"",x?"":"empty",isNow?"now":"",isLast?"last":""].filter(Boolean).join(" ");
+    return`<td class="${cls}">${x?`<b><span class="dot ${x.origin==="International"?"intl":"brit"}"></span>${esc(x.name)}</b>${x.custom?"<small>custom</small>":""}`:isNow?"<small>On the clock</small>":"·"}</td>`}).join("")+`</tr>`});
+  $("board").innerHTML=h+"</tbody>";
+}
+function copyText(){ // one line per Picks row, in sheet order (player blocks as in the sheet)
+  return PLAYERS.flatMap(p=>SLOTS.map(s=>{const x=S.picks.find(y=>y.player===p&&y.slot===s);return x?x.name:""})).join("\n")}
+
+function show(){
+  $("loadMsg").hidden=true;
+  $("setup").hidden=S.started;$("live").hidden=!S.started;
+  if(!S.started){renderOrder();return}
+  const q=seq(),cur=current();
+  $("pickPanel").hidden=!cur;$("doneBanner").hidden=!!cur;
+  if(cur){
+    $("cRound").textContent=cur.r+1;$("cOverall").textContent=`Pick ${S.picks.length+1} of ${q.length}`;
+    $("cSlot").textContent=`ON THE CLOCK · ${SLOTS[cur.r].toUpperCase()}`;$("cWho").textContent=cur.p;
+    const n=intlCount(cur.p),left=MAX_INTL-n;
+    $("cNeed").innerHTML=`${esc(cur.p)} has ${squad(cur.p).length} of 7<br>${left>0?`${left} international slot${left>1?"s":""} left`:"British names only now"}`;
+  }
+  $("undo").disabled=!S.picks.length;
+  renderBoard();fillSelect();
+  $("copyBox").value=copyText();
+  $("direct").hidden=!CFG.SAVE_URL;$("noDirect").hidden=!!CFG.SAVE_URL;
+}
+
+$("copyBtn").onclick=()=>{const t=$("copyBox");t.select();try{navigator.clipboard.writeText(t.value);$("copyBtn").textContent="Copied"}catch(e){document.execCommand&&document.execCommand("copy")}};
+let resetArm=false;
+$("reset").onclick=()=>{if(!resetArm){resetArm=true;$("reset").textContent="Tap again to wipe the draft";$("resetMsg").textContent=" This clears the board on this device only. The sheet isn't touched.";setTimeout(()=>{resetArm=false;$("reset").textContent="Start over";$("resetMsg").textContent=""},5000);return}
+  store.clear();S={order:[...PLAYERS],snake:false,started:false,picks:[]};resetArm=false;$("reset").textContent="Start over";$("resetMsg").textContent="";show()};
+
+$("save").onclick=async()=>{
+  const m=(t,c="")=>{$("saveMsg").textContent=t;$("saveMsg").className=c};
+  if(!$("pin").value.trim())return m("Enter the PIN.","err");
+  if(!$("okReplace").checked)return m("Tick the box to confirm you want to replace the current picks.","err");
+  if(!S.picks.length)return m("Nothing to save yet.","err");
+  $("save").disabled=true;m("Saving…");
+  try{
+    const r=await fetch(CFG.SAVE_URL,{method:"POST",body:JSON.stringify({pin:$("pin").value.trim(),picks:S.picks.map(x=>({player:x.player,slot:x.slot,name:x.name}))})});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||"Save failed");
+    m(`Saved ${j.saved} names to the Picks tab.${j.missing&&j.missing.length?" Couldn't place: "+j.missing.join(", "):""}`,"ok");
+  }catch(e){m((e&&e.message)||"Couldn't save. Use the copy option instead.","err")}
+  finally{$("save").disabled=false}
+};
+
+Promise.all([get(SRC.picks),get(SRC.ideas)]).then(([P,I])=>{
+  const seen=new Set();P.slice(1).forEach(r=>{const n=String(r[0]||"").trim();if(n&&!seen.has(n)){seen.add(n);PLAYERS.push(n)}});
+  const h=I.findIndex(r=>key(r[0])=="name");
+  POOL=I.slice(h+1).filter(r=>r[0]).map(r=>({n:r[0].trim(),kf:r[1]||"",age:r[4]||"",ch:r[6]||"",risk:r[7]||"Low",pt:r[8]||"",hx:r[10]||"",ill:r[12]||"",o:key(r[13])=="international"?"International":"British"}));
+  POOL.forEach(d=>byKey[key(d.n)]=d);
+  const saved=store.get();
+  S=saved&&Array.isArray(saved.order)&&saved.order.length===PLAYERS.length&&saved.order.every(p=>PLAYERS.includes(p))?saved:{order:[...PLAYERS],snake:false,started:false,picks:[]};
+  if(!PLAYERS.length){$("loadMsg").textContent="Couldn't find the players in the sheet.";return}
+  show();
+}).catch(()=>{$("loadMsg").textContent="Couldn't reach the league sheet just now. Check the connection and refresh."});
+}
+</script>
+</body>
+</html>
