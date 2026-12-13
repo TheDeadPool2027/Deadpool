@@ -14,6 +14,7 @@ h1,h2,h3{font-family:Oswald,Arial,sans-serif;font-style:italic;margin:0;line-hei
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="lg.js"></script>
 </head>
 <body>
 
@@ -175,7 +176,7 @@ function draw(){
   </div>`).join(""):`<p class="msg">No names match.</p>`;
 }
 Promise.all([get(SRC.ideas),get(SRC.picks)]).then(([I,P])=>{
-  const by={};P.slice(1).forEach(r=>{if(r[2])by[key(r[2])]=r[0]});
+  const LG=DPL.pick(P);const by={};LG.rows.forEach(r=>{if(r[2]&&r[0])by[key(r[2])]=r[0]});
   const h=I.findIndex(r=>key(r[0])=="name");
   D=I.slice(h+1).filter(r=>r[0]).map(r=>({n:r[0],kf:r[1],dob:r[3],age:num(r[5])||num(r[4]),ch:num(r[6]),risk:r[7]||"Low",pt:num(r[8]),ev:num(r[9]),hx:r[10]||"",ill:r[12]||"",intl:key(r[13])=="international",by:by[key(r[0])]||""}));
   const taken=D.filter(d=>d.by).length;

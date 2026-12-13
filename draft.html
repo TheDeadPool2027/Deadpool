@@ -14,6 +14,7 @@ h1,h2,h3{font-family:Oswald,Arial,sans-serif;font-style:italic;margin:0;line-hei
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="lg.js"></script>
 </head>
 <body>
 
@@ -121,7 +122,7 @@ footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padd
 
 <section class="intro">
   <div class="wrap">
-    <h2>Draft night</h2>
+    <h2><span id="lgHead"></span>Draft night</h2>
     <p>For the draft host. Set the order, then pick for whoever is on the clock: choose a name from the scouting report or type in your own. Rounds 1 to 5 are the five picks; rounds 6 and 7 are the two reserves. Each squad needs at least 5 British names, so the page won't allow a third international. Progress saves on this device, so a refresh won't lose anything.</p>
   </div>
 </section>
@@ -196,12 +197,12 @@ footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padd
       <p class="small" id="syncSummary"></p>
       <div class="row">
         <button type="button" class="btn yel" id="pushAll">Confirm whole board to spreadsheet</button>
-        <button type="button" class="btn" id="clearSheet">Clear the Picks tab</button>
+        <button type="button" class="btn" id="clearSheet">Clear this league in the sheet</button>
       </div>
-      <p class="small">"Confirm whole board" makes the sheet match this board exactly, including blanks. "Clear the Picks tab" empties all 35 names in the sheet (do this once before the real draft); the board here isn't touched.</p>
+      <p class="small">"Confirm whole board" makes the sheet match this board exactly, including blanks. "Clear this league in the sheet" empties every name for this league only in the Picks tab; other leagues aren't touched; the board here isn't touched.</p>
       <div id="saveMsg" role="status" aria-live="polite"></div>
       <details style="margin-top:12px">
-        <summary class="small" style="cursor:pointer">No connection? Copy the picks instead (paste into cell C2 of the Picks tab, or send to Claude)</summary>
+        <summary class="small" style="cursor:pointer">No connection? Copy the picks instead (paste into the Celebrity column of this league's first row in the Picks tab, or send to Claude)</summary>
         <textarea id="copyBox" readonly></textarea>
         <button type="button" class="btn alt" id="copyBtn">Copy</button>
       </details>
@@ -217,7 +218,8 @@ footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padd
 const CFG={SAVE_URL:""}; // optional default web app address; the page also accepts one in "Spreadsheet connection"
 const BASE="https://docs.google.com/spreadsheets/d/e/2PACX-1vSM2I4JnXSw0WJjl47VktrnjdNOLT1UrWRW_AKaEenHRHnoe7OFT-46tz9FuiKwWk-M7LQH6F2NEAS6/pub?single=true&output=csv&gid=";
 const SRC=window.DP_SRC||{ideas:BASE+"4",picks:BASE+"1"};
-const ROUNDS=7,MAX_INTL=2,KEYST="dp2027_draft",KEYC="dp2027_conn";
+const ROUNDS=7,MAX_INTL=2,KEYC="dp2027_conn";
+let KEYST="dp2027_draft",LGN="";
 const SLOTS=["Pick 1","Pick 2","Pick 3","Pick 4","Pick 5","Reserve 1","Reserve 2"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
@@ -233,7 +235,7 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e)
 const clean=s=>String(s||"").replace(/[\u0000-\u001f]/g," ").replace(/^[=+\-@\s]+/,"").trim().slice(0,60);
 
 let PLAYERS=[],POOL=[],byKey={},S=null,C=ls.get(KEYC)||{url:CFG.SAVE_URL,pin:"",ok:false,auto:true},SEL=null;
-const connected=()=>!!(C.url&&C.ok);
+const connected=()=>!!(C.url&&C.ok&&C.v>=5);
 
 function seq(){const out=[];for(let r=0;r<ROUNDS;r++){const o=S.snake&&r%2?[...S.order].reverse():S.order;o.forEach(p=>out.push({r,p}))}return out}
 const squad=p=>S.picks.filter(x=>x.player===p);
@@ -246,7 +248,7 @@ function save(){ls.set(KEYST,S)}
 /* ---- spreadsheet calls ---- */
 async function call(body){
   if(!C.url)throw new Error("Not connected to the spreadsheet yet.");
-  const r=await fetch(C.url,{method:"POST",body:JSON.stringify(Object.assign({pin:C.pin},body))});
+  const r=await fetch(C.url,{method:"POST",body:JSON.stringify(Object.assign({pin:C.pin,league:LGN},body))});
   let j;try{j=await r.json()}catch(e){throw new Error("The spreadsheet didn't reply properly. Check the web app address.")}
   if(!j.ok)throw new Error(j.error||"The spreadsheet refused the change.");
   return j;
@@ -260,14 +262,16 @@ async function syncPicks(list){ // list of {player,slot,name}; name "" clears th
 function setConnUI(){
   $("cUrl").value=C.url||"";$("cPin").value=C.pin||"";$("autoSave").checked=C.auto!==false;
   const p=$("connPill");
-  if(connected()){p.textContent="CONNECTED";p.className="pill on"}else if(C.url){p.textContent="NOT TESTED";p.className="pill bad"}else{p.textContent="NOT CONNECTED";p.className="pill off"}
+  if(connected()){p.textContent="CONNECTED";p.className="pill on"}else if(C.url&&C.ok){p.textContent="UPDATE SCRIPT";p.className="pill bad"}else if(C.url){p.textContent="NOT TESTED";p.className="pill bad"}else{p.textContent="NOT CONNECTED";p.className="pill off"}
 }
 $("cTest").onclick=async()=>{
   C.url=$("cUrl").value.trim();C.pin=$("cPin").value.replace(/\s+/g,"");$("cPin").value=C.pin;C.ok=false;ls.set(KEYC,C);setConnUI();
   const m=$("connMsg");
   if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(C.url)){m.textContent="That doesn't look like an Apps Script web app address (it starts https://script.google.com/macros/s/…).";return}
   m.textContent="Testing…";
-  try{await call({picks:[]});C.ok=true;ls.set(KEYC,C);setConnUI();m.textContent="Connected. Picks will save to the Picks tab.";$("conn").open=false;render()}
+  try{const j=await call({picks:[]});
+    if(!(j.v>=5)){m.textContent="Connected, but the Apps Script is an older version that doesn't know about leagues, so it could save into the wrong league. Paste in the v5 script, then Deploy > Manage deployments > New version, and test again.";setConnUI();return}
+    C.ok=true;C.v=j.v;ls.set(KEYC,C);setConnUI();m.textContent="Connected. Picks will save to the Picks tab.";$("conn").open=false;render()}
   catch(e){m.textContent=e.message;setConnUI()}
 };
 $("autoSave").onchange=()=>{C.auto=$("autoSave").checked;ls.set(KEYC,C);render()};
@@ -379,14 +383,14 @@ function render(){
 $("pushAll").onclick=async()=>{
   const all=PLAYERS.flatMap(p=>SLOTS.map(s=>({player:p,slot:s,name:(at(p,s)||{}).name||""})));
   $("pushAll").disabled=true;smsg("Saving the whole board…");
-  try{const j=await syncPicks(all);smsg(`Done. The Picks tab now matches the board (${S.picks.length} names).${j.missing&&j.missing.length?" Couldn't place: "+j.missing.join(", "):""}`,"ok")}
+  try{const j=await syncPicks(all);smsg(`Done. The sheet now matches the board for this league (${S.picks.length} names).${j.missing&&j.missing.length?" Couldn't place: "+j.missing.join(", "):""}`,"ok")}
   catch(e){smsg(e.message,"err")}finally{$("pushAll").disabled=!connected()}
 };
 let clrArm=false;
 $("clearSheet").onclick=async()=>{
-  if(!clrArm){clrArm=true;$("clearSheet").textContent="Tap again to empty the Picks tab";setTimeout(()=>{clrArm=false;$("clearSheet").textContent="Clear the Picks tab"},5000);return}
-  clrArm=false;$("clearSheet").textContent="Clear the Picks tab";$("clearSheet").disabled=true;smsg("Clearing the Picks tab…");
-  try{await call({clearAll:true});S.picks.forEach(x=>x.sync="local");save();render();smsg("The Picks tab is empty. Names on this board are marked \"not in sheet\" until you confirm them.","ok")}
+  if(!clrArm){clrArm=true;$("clearSheet").textContent="Tap again to empty this league";setTimeout(()=>{clrArm=false;$("clearSheet").textContent="Clear this league in the sheet"},5000);return}
+  clrArm=false;$("clearSheet").textContent="Clear this league in the sheet";$("clearSheet").disabled=true;smsg("Clearing this league's picks in the sheet…");
+  try{await call({clearAll:true});S.picks.forEach(x=>x.sync="local");save();render();smsg("This league's picks are cleared in the sheet. Names on this board are marked \"not in sheet\" until you confirm them.","ok")}
   catch(e){smsg(e.message,"err")}finally{$("clearSheet").disabled=!connected()}
 };
 $("copyBtn").onclick=()=>{const t=$("copyBox");t.select();try{navigator.clipboard.writeText(t.value);$("copyBtn").textContent="Copied"}catch(e){}};
@@ -395,7 +399,9 @@ $("reset").onclick=()=>{if(!resetArm){resetArm=true;$("reset").textContent="Tap 
   ls.del(KEYST);S={order:[...PLAYERS],snake:false,started:false,picks:[]};resetArm=false;SEL=null;$("reset").textContent="Start over";$("resetMsg").textContent="";msg("");smsg("");render()};
 
 Promise.all([get(SRC.picks),get(SRC.ideas)]).then(([P,I])=>{
-  const seen=new Set();P.slice(1).forEach(r=>{const n=String(r[0]||"").trim();if(n&&!seen.has(n)){seen.add(n);PLAYERS.push(n)}});
+  const LG=DPL.pick(P);LGN=LG.cur.name||"";if(LG.cur.slug)KEYST="dp2027_draft_"+LG.cur.slug;
+  $("lgHead").textContent=LGN?LGN+" · ":"";
+  const seen=new Set();LG.rows.forEach(r=>{const n=String(r[0]||"").trim();if(n&&!seen.has(n)){seen.add(n);PLAYERS.push(n)}});
   const h=I.findIndex(r=>key(r[0])=="name");
   POOL=I.slice(h+1).filter(r=>r[0]).map(r=>({n:r[0].trim(),kf:r[1]||"",age:r[4]||"",ch:r[6]||"",risk:r[7]||"Low",pt:r[8]||"",hx:r[10]||"",ill:r[12]||"",o:key(r[13])=="international"?"International":"British"}));
   POOL.forEach(d=>byKey[key(d.n)]=d);

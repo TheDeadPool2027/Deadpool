@@ -15,6 +15,7 @@ h1,h2,h3{font-family:Oswald,Arial,sans-serif;font-style:italic;margin:0;line-hei
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="lg.js"></script>
 </head>
 <body>
 
@@ -72,6 +73,8 @@ nav a:hover,nav a:focus-visible{background:var(--band);color:#fff;outline:none}
 .tab{display:inline-flex}
 .tab h2{background:var(--red);font-size:20px;padding:7px 16px;letter-spacing:.5px}
 .tab::after{content:"";width:14px;background:var(--yel)}
+.lgn{margin:10px 0 0;color:var(--yel);font:700 italic 20px Oswald,Arial,sans-serif;text-transform:uppercase}
+.lgn:empty{display:none}
 .board{width:100%;border-collapse:collapse;margin-top:12px}
 .board th{background:var(--deep);color:var(--lbl);font:700 italic 12px "Roboto Condensed",Arial;text-transform:uppercase;padding:9px 6px;border-bottom:2px solid var(--yel);text-align:center}
 .board th.l,.board td.l{text-align:left}
@@ -102,6 +105,7 @@ nav a:hover,nav a:focus-visible{background:var(--band);color:#fff;outline:none}
   <div class="wrap grid">
     <div>
       <div class="tab"><h2>League table</h2></div>
+      <p class="lgn" id="lgname"></p>
       <table class="board">
         <thead><tr><th>Pos</th><th class="l">Player</th><th>Pts</th><th>Deaths</th><th>Alive</th><th>Bench</th><th class="l">Latest death</th></tr></thead>
         <tbody id="board"></tbody>
@@ -159,7 +163,7 @@ footer{background:var(--blk);color:#6b7fa8;font-size:13px;text-align:center;padd
   <div class="wrap">
     <div class="tab"><h2>Rules</h2></div>
     <div class="rl">
-      <div><b>5 + 2</b><p>Each player drafts five active picks and two reserves at the draft. Every celebrity can only be picked once.</p></div>
+      <div><b>5 + 2</b><p>Each player drafts five active picks and two reserves at the draft. Every celebrity can only be picked once in each league.</p></div>
       <div><b>5 British</b><p>At least five of your seven names must be British. Up to two can be international, or go all-British if you like.</p></div>
       <div><b>2027</b><p>The season runs from 1 January to 31 December 2027. Only deaths in that window count.</p></div>
       <div><b>110 − age</b><p>When an active pick dies, their player scores 110 minus the age at death. Younger picks are riskier but worth more.</p></div>
@@ -209,19 +213,29 @@ const age=d=>{if(!d)return"";const n=new Date();let a=n.getFullYear()-d.getFullY
 const LV={Low:"L",Watch:"W",Serious:"S",Deceased:"D"};
 
 let cur=0,squads=[];
-function render(B,P,L){
-  // league table: rows after the POS header until first blank player
-  const h=B.findIndex(r=>(r[0]||"").trim().toUpperCase()=="POS");
-  const rows=[];for(let i=h+1;i<B.length&&B[i][1];i++)rows.push(B[i]);
-  const top=Math.max(...rows.map(r=>+r[2]||0));
+const DM=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function render(P,L){
+  const LG=DPL.pick(P),R=LG.rows;
+  $("lgname").textContent=LG.cur.name||"";
+  // league table, worked out from this league's picks
+  const order=[],st={};
+  R.forEach(r=>{const n=String(r[0]||"").trim();if(!n)return;if(!st[n]){st[n]={n,pts:0,d:0,a:0,b:0,last:null};order.push(n)}
+    const x=st[n];if(r[8]=="TRUE"){x.d++;x.pts+=+r[9]||0;const dd=pd(r[4]);if(dd&&(!x.last||dd>x.last.d))x.last={d:dd,t:`${r[2]} (${dd.getDate()} ${DM[dd.getMonth()]})`}}
+    if(r[10]=="Alive")x.a++;else if(r[10]=="Bench")x.b++});
+  const rows=order.map(n=>st[n]).map(x=>[0,x.n,x.pts,x.d,x.a,x.b,x.last?x.last.t:"None yet"]);
+  rows.forEach(r=>r[0]=1+rows.filter(o=>o[2]>r[2]).length);
+  rows.sort((a,b)=>a[0]-b[0]);
+  const top=Math.max(0,...rows.map(r=>+r[2]||0));
   $("board").innerHTML=rows.map(r=>`<tr class="${+r[2]>0&&+r[2]==top?'lead':''}"><td class="pos">${esc(r[0])}</td><td class="nm l">${esc(r[1])}</td><td class="pt">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td class="ld l">${esc(r[6])}</td></tr>`).join("");
+  // who drafted each name in this league
+  const owner={};R.forEach(r=>{if(r[2]&&r[0])owner[String(r[2]).trim().toLowerCase()]=r[0]});
   // health log, newest first
-  const log=L.slice(1).filter(r=>r[1]).map(r=>({d:pd(r[0]),ds:r[0],who:r[1],by:r[2],u:r[3],lv:r[4]||"Low",src:r[5]})).sort((a,b)=>(b.d||0)-(a.d||0));
+  const log=L.slice(1).filter(r=>r[1]&&owner[String(r[1]).trim().toLowerCase()]).map(r=>({d:pd(r[0]),ds:r[0],who:r[1],by:owner[String(r[1]).trim().toLowerCase()],u:r[3],lv:r[4]||"Low",src:r[5]})).sort((a,b)=>(b.d||0)-(a.d||0));
   const latest={};log.forEach(e=>{if(!latest[e.who])latest[e.who]=e});
   // squads
-  const by={};P.slice(1).forEach(r=>{if(!r[0])return;(by[r[0]]=by[r[0]]||[]).push(r)});
+  const by={};R.forEach(r=>{if(!r[0])return;(by[r[0]]=by[r[0]]||[]).push(r)});
   squads=Object.keys(by).map(n=>({n,rows:by[n]}));
-  const named=P.slice(1).filter(r=>r[2]);
+  const named=R.filter(r=>r[2]&&r[0]);
   const alive=named.filter(r=>r[10]=="Alive");
   const ages=alive.map(r=>age(pd(r[3]))).filter(a=>a!=="");
   const watch=Object.values(latest).filter(e=>e.lv=="Watch"||e.lv=="Serious").length;
@@ -258,7 +272,7 @@ function show(i,latest){
     return `<div class="row${res?' res':''}"><div class="sl">${esc(r[1].replace("Reserve","Res"))}</div><div class="bdg ${bc}">${esc(ini)}</div><div class="who"><h3>${esc(r[2]||"—")}${a!==""?`<em>${a}</em>`:""}</h3><p>${esc(note)}</p></div><span class="tag ${tag}">${esc(lab)}</span></div>`}).join("");
 }
 function load(){
-  Promise.all([get(SRC.board),get(SRC.picks),get(SRC.log)]).then(([b,p,l])=>render(b,p,l)).catch(()=>{$("upd").textContent="Couldn't reach the scoreboard data just now. Try refreshing in a minute."});
+  Promise.all([get(SRC.picks),get(SRC.log)]).then(([p,l])=>render(p,l)).catch(()=>{$("upd").textContent="Couldn't reach the scoreboard data just now. Try refreshing in a minute."});
 }
 load();setInterval(load,300000);
 }
